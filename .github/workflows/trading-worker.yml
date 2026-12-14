@@ -41,7 +41,7 @@ jobs:
       - name: Ejecutar Motor Trading-Islaritos v3.4.0
         run: node worker/run.js
 
-     - name: Persistir estado y logs en worker/data/
+      - name: Persistir estado y logs en worker/data/
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Trading-Islaritos Bot"
