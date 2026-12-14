@@ -1,0 +1,11 @@
+{
+  "version": "3.4.0",
+  "mode24x7": true,
+  "lastRun": null,
+  "equity": 10000,
+  "cash": 10000,
+  "positions": [],
+  "historyCache": {},
+  "signals": [],
+  "quotes": {}
+}
