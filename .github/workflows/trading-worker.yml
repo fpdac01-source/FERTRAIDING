@@ -41,9 +41,13 @@ jobs:
       - name: Ejecutar Motor Trading-Islaritos v3.4.0
         run: node worker/run.js
 
-      - name: Persistir estado y logs en worker/data/
+     - name: Persistir estado y logs en worker/data/
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Trading-Islaritos Bot"
           git add worker/data/state.json worker/data/logs.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(data): 24x7 state & logs update [skip ci]" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): 24x7 state & logs update [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
