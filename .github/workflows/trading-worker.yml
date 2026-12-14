@@ -1,0 +1,49 @@
+name: Trading-Islaritos Worker v3.4.0 (24/7)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: 'Ejecución inmediata (modo continuo 24/7 activo por defecto)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trading-islaritos-worker-24x7
+  cancel-in-progress: true
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    env:
+      TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVEDATA_API_KEY || secrets.TWELVE_DATA_KEY }}
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY || secrets.APCA_API_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY || secrets.APCA_API_SECRET_KEY }}
+      ALPACA_PAPER: ${{ vars.ALPACA_PAPER || secrets.ALPACA_PAPER || 'true' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ALWAYS_RUN: 'true'
+      FORCE_RUN: ${{ github.event.inputs.force_run || 'true' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ejecutar Motor Trading-Islaritos v3.4.0
+        run: node worker/run.js
+
+      - name: Persistir estado y logs en worker/data/
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Trading-Islaritos Bot"
+          git add worker/data/state.json worker/data/logs.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(data): 24x7 state & logs update [skip ci]" && git push)
