@@ -1,5 +1,5 @@
 /**
- * Trading-Islaritos v3.4.0 - Motor Continuo 24/7 (Sin bloqueo horario)
+ * Trading-Islaritos v3.4.1 - Motor Continuo 24/7 (Prueba Realista · Capital 1.000 €)
  * Persistencia unificada en ./worker/data/state.json y ./worker/data/logs.json
  * Triple respaldo: Twelve Data -> Yahoo Finance -> Historial local persistido
  */
@@ -24,10 +24,17 @@ const CONFIG = {
   geminiKey: (process.env.GEMINI_API_KEY || '').trim(),
   alwaysRun: (process.env.ALWAYS_RUN || 'true').toLowerCase() !== 'false',
   forceRun: (process.env.FORCE_RUN || 'true').toLowerCase() !== 'false',
-  watchlist: ['SPY', 'QQQ', 'NVDA', 'AAPL', 'MSFT', 'TSLA'],
-  riskPerTradePct: 0.015,
-  stopLossPct: 0.02,
-  takeProfitPct: 0.04
+
+  // Capital y gestión de riesgo calibrados para prueba realista de 1.000 €
+  initialCapital: 1000,
+  maxConcurrentPositions: 3,
+  riskPerTradePct: 0.015,     // 1.5% riesgo teórico por operación (~15 € sobre 1.000 €)
+  maxPositionCashPct: 0.35,   // Máximo 35% de la caja disponible por posición (~350 €)
+  minNotional: 100,           // Importe mínimo por entrada (100 €)
+  stopLossPct: 0.02,          // 2.0% Stop Loss
+  takeProfitPct: 0.04,        // 4.0% Take Profit (Ratio 1:2)
+
+  watchlist: ['SPY', 'QQQ', 'NVDA', 'AAPL', 'MSFT', 'TSLA', 'AMD', 'AMZN']
 };
 
 const ALPACA_BASE_URL = CONFIG.alpacaPaper
@@ -38,12 +45,15 @@ function ensureDataFiles() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(STATE_FILE)) {
     fs.writeFileSync(STATE_FILE, JSON.stringify({
-      version: '3.4.0',
+      version: '3.4.1',
       mode24x7: true,
       lastRun: null,
-      equity: 10000,
-      cash: 10000,
+      initialCapital: CONFIG.initialCapital,
+      equity: CONFIG.initialCapital,
+      cash: CONFIG.initialCapital,
+      realizedPnl: 0,
       positions: [],
+      closedTrades: [],
       historyCache: {},
       signals: [],
       quotes: {}
@@ -69,7 +79,7 @@ function saveJSON(file, data) {
 function addLog(logs, level, symbol, message, detail = null) {
   const entry = {
     timestamp: new Date().toISOString(),
-    version: '3.4.0',
+    version: '3.4.1',
     level,
     symbol,
     message,
@@ -116,7 +126,7 @@ async function fetchCandlesYahoo(symbol, logs) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=15m&range=5d`;
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Trading-Islaritos/3.4.0)' }
+      headers: { 'User-Agent': 'Mozilla/5.0 (Trading-Islaritos/3.4.1)' }
     });
     if (!res.ok) {
       addLog(logs, 'WARN', symbol, 'Error HTTP en respaldo Yahoo Finance', { httpStatus: res.status });
@@ -208,12 +218,12 @@ function evaluateStrategy(symbol, candles, source) {
   const rsi = computeRSI(closes, 14);
 
   let action = 'HOLD';
-  let reason = 'Sin cruce confirmado · Monitorización continua 24/7';
+  let reason = `Sin cruce confirmado · EMA9 ${ema9.toFixed(2)} / EMA21 ${ema21.toFixed(2)} · RSI ${rsi.toFixed(1)}`;
 
-  if (ema9 > ema21 && rsi > 52 && rsi < 70) {
+  if (ema9 > ema21 && rsi > 50 && rsi <= 72) {
     action = 'BUY';
     reason = `Cruce alcista EMA9 (${ema9.toFixed(2)}) > EMA21 (${ema21.toFixed(2)}) con RSI ${rsi.toFixed(1)}`;
-  } else if (ema9 < ema21 && rsi < 45) {
+  } else if (ema9 < ema21 && rsi < 48) {
     action = 'SELL';
     reason = `Debilidad EMA9 (${ema9.toFixed(2)}) < EMA21 (${ema21.toFixed(2)}) con RSI ${rsi.toFixed(1)}`;
   }
@@ -232,6 +242,29 @@ function evaluateStrategy(symbol, candles, source) {
   };
 }
 
+function calculatePositionSize(equity, cash, price) {
+  const maxByCash = cash * CONFIG.maxPositionCashPct;
+  const riskBudget = equity * CONFIG.riskPerTradePct;
+  const stopDistance = Math.max(0.01, price * CONFIG.stopLossPct);
+  const notionalByRisk = (riskBudget / stopDistance) * price;
+
+  const targetNotional = Math.min(maxByCash, notionalByRisk > 0 ? notionalByRisk : CONFIG.minNotional);
+  if (cash < CONFIG.minNotional || targetNotional < CONFIG.minNotional) {
+    return null;
+  }
+
+  const finalNotional = Number(Math.min(cash, targetNotional).toFixed(2));
+  const qty = Number((finalNotional / price).toFixed(4));
+  if (qty <= 0) return null;
+
+  return {
+    qty,
+    notional: finalNotional,
+    stopLossPrice: Number((price * (1 - CONFIG.stopLossPct)).toFixed(2)),
+    takeProfitPrice: Number((price * (1 + CONFIG.takeProfitPct)).toFixed(2))
+  };
+}
+
 async function syncAlpacaAccount(state, logs) {
   if (!CONFIG.alpacaKey || !CONFIG.alpacaSecret) return;
   try {
@@ -243,36 +276,28 @@ async function syncAlpacaAccount(state, logs) {
     });
     if (res.ok) {
       const account = await res.json();
-      state.equity = parseFloat(account.equity || state.equity);
-      state.cash = parseFloat(account.cash || state.cash);
-      addLog(logs, 'INFO', 'ACCOUNT', `Cuenta Alpaca sincronizada (${CONFIG.alpacaPaper ? 'PAPER' : 'LIVE'})`, {
-        equity: state.equity,
-        cash: state.cash
+      addLog(logs, 'INFO', 'ACCOUNT', `Conexión Alpaca Paper verificada (simulación base ${CONFIG.initialCapital} €)`, {
+        alpacaPaperEquity: parseFloat(account.equity || 0),
+        simCash: state.cash
       });
     }
   } catch (err) {
-    addLog(logs, 'WARN', 'ACCOUNT', 'Error sincronizando cuenta Alpaca', { error: err.message });
+    addLog(logs, 'WARN', 'ACCOUNT', 'Error verificando cuenta Alpaca Paper', { error: err.message });
   }
 }
 
-async function submitBracketOrderAlpaca(signal, equity, logs) {
+async function submitBracketOrderAlpaca(signal, sizing, logs) {
   if (!CONFIG.alpacaKey || !CONFIG.alpacaSecret) return null;
-
-  const riskAmount = equity * CONFIG.riskPerTradePct;
-  const stopDistance = Math.max(0.01, signal.price * CONFIG.stopLossPct);
-  const qty = Math.max(1, Math.floor(riskAmount / stopDistance));
-  const stopLossPrice = Number((signal.price * (1 - CONFIG.stopLossPct)).toFixed(2));
-  const takeProfitPrice = Number((signal.price * (1 + CONFIG.takeProfitPct)).toFixed(2));
-
+  const wholeQty = Math.max(1, Math.floor(sizing.qty));
   const payload = {
     symbol: signal.symbol,
-    qty: String(qty),
+    qty: String(wholeQty),
     side: 'buy',
     type: 'market',
     time_in_force: 'day',
     order_class: 'bracket',
-    take_profit: { limit_price: String(takeProfitPrice) },
-    stop_loss: { stop_price: String(stopLossPrice) }
+    take_profit: { limit_price: String(sizing.takeProfitPrice) },
+    stop_loss: { stop_price: String(sizing.stopLossPrice) }
   };
 
   try {
@@ -287,17 +312,20 @@ async function submitBracketOrderAlpaca(signal, equity, logs) {
     });
     const data = await res.json();
     if (!res.ok) {
-      addLog(logs, 'ERROR', signal.symbol, 'Fallo enviando orden Bracket a Alpaca', { status: res.status, detail: data });
+      addLog(logs, 'WARN', signal.symbol, 'Alpaca Paper no ejecutó orden; se mantiene posición simulada sobre 1.000 €', {
+        status: res.status,
+        detail: data
+      });
       return null;
     }
-    addLog(logs, 'TRADE', signal.symbol, `Orden Bracket BUY enviada (${qty} uds)`, {
+    addLog(logs, 'TRADE', signal.symbol, `Orden Bracket Paper enviada (${wholeQty} acc.)`, {
       orderId: data.id,
-      tp: takeProfitPrice,
-      sl: stopLossPrice
+      tp: sizing.takeProfitPrice,
+      sl: sizing.stopLossPrice
     });
-    return { qty, stopLossPrice, takeProfitPrice, orderId: data.id };
+    return { orderId: data.id };
   } catch (err) {
-    addLog(logs, 'ERROR', signal.symbol, 'Error de red con Alpaca API', { error: err.message });
+    addLog(logs, 'WARN', signal.symbol, 'Error de red en Alpaca Paper; se mantiene simulación local', { error: err.message });
     return null;
   }
 }
@@ -307,21 +335,25 @@ async function main() {
   const prevState = loadJSON(STATE_FILE, {});
   const logs = loadJSON(LOGS_FILE, []);
 
+  const initialCapital = Number(prevState.initialCapital ?? CONFIG.initialCapital);
   const state = {
     ...prevState,
-    version: '3.4.0',
+    version: '3.4.1',
     mode24x7: true,
     lastRun: new Date().toISOString(),
-    equity: Number(prevState.equity ?? 10000),
-    cash: Number(prevState.cash ?? 10000),
+    initialCapital,
+    cash: Number(prevState.cash ?? initialCapital),
+    equity: Number(prevState.equity ?? initialCapital),
+    realizedPnl: Number(prevState.realizedPnl ?? 0),
     positions: Array.isArray(prevState.positions) ? prevState.positions : [],
+    closedTrades: Array.isArray(prevState.closedTrades) ? prevState.closedTrades : [],
     historyCache: prevState.historyCache || {},
     signals: [],
     quotes: prevState.quotes || {}
   };
 
-  addLog(logs, 'INFO', 'SYSTEM', 'Ciclo continuo 24/7 iniciado (sin bloqueo por horario)', {
-    version: '3.4.0',
+  addLog(logs, 'INFO', 'SYSTEM', `Ciclo continuo 24/7 iniciado · Prueba realista con base ${initialCapital} €`, {
+    version: '3.4.1',
     paperMode: CONFIG.alpacaPaper,
     hasTwelveData: Boolean(CONFIG.twelveDataKey),
     hasAlpaca: Boolean(CONFIG.alpacaKey && CONFIG.alpacaSecret)
@@ -343,31 +375,84 @@ async function main() {
       updatedAt: sig.updatedAt
     };
 
-    const existingIdx = state.positions.findIndex(p => p.symbol === symbol);
-    if (sig.action === 'BUY' && existingIdx === -1 && marketData.source !== 'LOCAL_CACHE') {
-      const order = await submitBracketOrderAlpaca(sig, state.equity, logs);
-      const qty = order?.qty || 1;
+    const posIdx = state.positions.findIndex(p => p.symbol === symbol);
+
+    if (posIdx !== -1) {
+      const pos = state.positions[posIdx];
+      const pnlPct = ((sig.price - pos.entryPrice) / pos.entryPrice) * 100;
+      const hitTp = sig.price >= pos.takeProfitPrice;
+      const hitSl = sig.price <= pos.stopLossPrice;
+
+      if (hitTp || hitSl || sig.action === 'SELL') {
+        const exitNotional = Number((pos.qty * sig.price).toFixed(2));
+        const tradePnl = Number((exitNotional - pos.notional).toFixed(2));
+        state.cash = Number((state.cash + exitNotional).toFixed(2));
+        state.realizedPnl = Number((state.realizedPnl + tradePnl).toFixed(2));
+        state.closedTrades.unshift({
+          symbol,
+          qty: pos.qty,
+          entryPrice: pos.entryPrice,
+          exitPrice: sig.price,
+          notional: pos.notional,
+          pnl: tradePnl,
+          pnlPct: Number(pnlPct.toFixed(2)),
+          closeReason: hitTp ? 'TAKE_PROFIT' : hitSl ? 'STOP_LOSS' : 'SIGNAL_SELL',
+          closedAt: sig.updatedAt
+        });
+        state.positions.splice(posIdx, 1);
+        addLog(logs, 'TRADE', symbol, `Posición cerrada (${hitTp ? 'TP' : hitSl ? 'SL' : 'SELL'})`, {
+          pnlEur: tradePnl,
+          pnlPct: Number(pnlPct.toFixed(2))
+        });
+      }
+      continue;
+    }
+
+    if (
+      sig.action === 'BUY' &&
+      marketData.source !== 'LOCAL_CACHE' &&
+      state.positions.length < CONFIG.maxConcurrentPositions
+    ) {
+      const sizing = calculatePositionSize(state.equity, state.cash, sig.price);
+      if (!sizing) {
+        addLog(logs, 'INFO', symbol, `Señal BUY omitida por caja insuficiente (mínimo ${CONFIG.minNotional} €)`, {
+          cash: state.cash
+        });
+        continue;
+      }
+
+      const alpacaOrder = await submitBracketOrderAlpaca(sig, sizing, logs);
+      state.cash = Number((state.cash - sizing.notional).toFixed(2));
       state.positions.push({
         symbol,
-        qty,
+        qty: sizing.qty,
         entryPrice: sig.price,
-        notional: Number((qty * sig.price).toFixed(2)),
+        notional: sizing.notional,
+        stopLossPrice: sizing.stopLossPrice,
+        takeProfitPrice: sizing.takeProfitPrice,
         openedAt: sig.updatedAt,
-        mode: order ? 'ALPACA_PAPER' : 'MONITOR_24X7'
+        source: marketData.source,
+        alpacaOrderId: alpacaOrder?.orderId || null
       });
-    } else if (sig.action === 'SELL' && existingIdx !== -1) {
-      addLog(logs, 'SIGNAL', symbol, 'Señal SELL detectada; cerrando posición registrada', {
-        entry: state.positions[existingIdx].entryPrice,
-        exit: sig.price
+
+      addLog(logs, 'TRADE', symbol, `Posición BUY abierta (${sizing.notional} € · ${sizing.qty} acc.)`, {
+        entry: sig.price,
+        sl: sizing.stopLossPrice,
+        tp: sizing.takeProfitPrice
       });
-      state.positions.splice(existingIdx, 1);
     }
   }
 
+  const openPositionsValue = state.positions.reduce(
+    (acc, p) => acc + Number(p.qty * (state.quotes[p.symbol]?.price ?? p.entryPrice)),
+    0
+  );
+  state.equity = Number((state.cash + openPositionsValue).toFixed(2));
   state.signals = currentSignals;
+
   saveJSON(STATE_FILE, state);
   saveJSON(LOGS_FILE, logs);
-  addLog(logs, 'INFO', 'SYSTEM', 'Ciclo 24/7 completado y guardado en ./worker/data/');
+  addLog(logs, 'INFO', 'SYSTEM', `Ciclo 24/7 completado · Equity: ${state.equity} € · Caja: ${state.cash} € · Abiertas: ${state.positions.length}`);
 }
 
 main().catch((err) => {
