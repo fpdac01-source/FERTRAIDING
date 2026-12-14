@@ -1,7 +1,7 @@
 {
   "version": "3.4.0",
   "mode24x7": true,
-  "lastRun": "2026-12-14T22:25:40.583Z",
+  "lastRun": "2026-12-14T22:55:44.631Z",
   "equity": 10000,
   "cash": 10000,
   "positions": [],
@@ -2430,7 +2430,7 @@
       "rsi": 34.54,
       "action": "SELL",
       "reason": "Debilidad EMA9 (700.02) < EMA21 (701.89) con RSI 34.5",
-      "updatedAt": "2026-12-14T22:25:40.777Z"
+      "updatedAt": "2026-12-14T22:55:44.776Z"
     },
     {
       "symbol": "QQQ",
@@ -2442,7 +2442,7 @@
       "rsi": 33.34,
       "action": "SELL",
       "reason": "Debilidad EMA9 (635.10) < EMA21 (637.24) con RSI 33.3",
-      "updatedAt": "2026-12-14T22:25:40.844Z"
+      "updatedAt": "2026-12-14T22:55:44.847Z"
     },
     {
       "symbol": "NVDA",
@@ -2454,7 +2454,7 @@
       "rsi": 32.96,
       "action": "SELL",
       "reason": "Debilidad EMA9 (124.93) < EMA21 (125.67) con RSI 33.0",
-      "updatedAt": "2026-12-14T22:25:40.906Z"
+      "updatedAt": "2026-12-14T22:55:44.914Z"
     },
     {
       "symbol": "AAPL",
@@ -2466,7 +2466,7 @@
       "rsi": 44.3,
       "action": "SELL",
       "reason": "Debilidad EMA9 (332.51) < EMA21 (333.66) con RSI 44.3",
-      "updatedAt": "2026-12-14T22:25:40.998Z"
+      "updatedAt": "2026-12-14T22:55:45.004Z"
     },
     {
       "symbol": "MSFT",
@@ -2478,7 +2478,7 @@
       "rsi": 21.34,
       "action": "SELL",
       "reason": "Debilidad EMA9 (429.62) < EMA21 (431.92) con RSI 21.3",
-      "updatedAt": "2026-12-14T22:25:41.060Z"
+      "updatedAt": "2026-12-14T22:55:45.062Z"
     },
     {
       "symbol": "TSLA",
@@ -2490,7 +2490,7 @@
       "rsi": 49.3,
       "action": "HOLD",
       "reason": "Sin cruce confirmado · Monitorización continua 24/7",
-      "updatedAt": "2026-12-14T22:25:41.125Z"
+      "updatedAt": "2026-12-14T22:55:45.113Z"
     }
   ],
   "quotes": {
@@ -2498,37 +2498,37 @@
       "price": 697.43,
       "changePct": 0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:40.777Z"
+      "updatedAt": "2026-12-14T22:55:44.776Z"
     },
     "QQQ": {
       "price": 631.8,
       "changePct": 0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:40.844Z"
+      "updatedAt": "2026-12-14T22:55:44.847Z"
     },
     "NVDA": {
       "price": 123.62,
       "changePct": 0.06,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:40.906Z"
+      "updatedAt": "2026-12-14T22:55:44.914Z"
     },
     "AAPL": {
       "price": 332.67,
       "changePct": 0.02,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:40.998Z"
+      "updatedAt": "2026-12-14T22:55:45.004Z"
     },
     "MSFT": {
       "price": 428.19,
       "changePct": -0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:41.060Z"
+      "updatedAt": "2026-12-14T22:55:45.062Z"
     },
     "TSLA": {
       "price": 362.57,
       "changePct": 0.04,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T22:25:41.125Z"
+      "updatedAt": "2026-12-14T22:55:45.113Z"
     }
   }
 }
