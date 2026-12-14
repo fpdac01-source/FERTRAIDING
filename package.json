@@ -1,0 +1,12 @@
+{
+  "name": "trading-islaritos",
+  "version": "3.4.0",
+  "description": "Trading-Islaritos v3.4.0 - Motor continuo 24/7 NYSE / Alpaca Paper + PWA",
+  "main": "worker/run.js",
+  "scripts": {
+    "start": "node worker/run.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

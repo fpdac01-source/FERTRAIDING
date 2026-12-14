@@ -1,0 +1,5 @@
+{
+  "version": "3.4.0",
+  "build": "2026.12.14-v3.4.0-24x7",
+  "notes": "Modo continuo 24/7 sin bloqueo horario, rutas unificadas en ./worker/data/, triple respaldo de datos y Service Worker v3.4.0"
+}
