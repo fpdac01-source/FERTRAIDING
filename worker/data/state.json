@@ -1,7 +1,7 @@
 {
   "version": "3.4.1",
   "mode24x7": true,
-  "lastRun": "2026-12-14T23:11:38.419Z",
+  "lastRun": "2026-12-14T23:59:25.666Z",
   "equity": 10000,
   "cash": 6500,
   "positions": [
@@ -3246,7 +3246,7 @@
       "rsi": 34.54,
       "action": "SELL",
       "reason": "Debilidad EMA9 (700.02) < EMA21 (701.89) con RSI 34.5",
-      "updatedAt": "2026-12-14T23:11:38.544Z"
+      "updatedAt": "2026-12-14T23:59:25.798Z"
     },
     {
       "symbol": "QQQ",
@@ -3258,7 +3258,7 @@
       "rsi": 33.35,
       "action": "SELL",
       "reason": "Debilidad EMA9 (635.10) < EMA21 (637.24) con RSI 33.3",
-      "updatedAt": "2026-12-14T23:11:38.588Z"
+      "updatedAt": "2026-12-14T23:59:25.840Z"
     },
     {
       "symbol": "NVDA",
@@ -3270,7 +3270,7 @@
       "rsi": 32.96,
       "action": "SELL",
       "reason": "Debilidad EMA9 (124.93) < EMA21 (125.67) con RSI 33.0",
-      "updatedAt": "2026-12-14T23:11:38.629Z"
+      "updatedAt": "2026-12-14T23:59:25.864Z"
     },
     {
       "symbol": "AAPL",
@@ -3282,7 +3282,7 @@
       "rsi": 44.3,
       "action": "SELL",
       "reason": "Debilidad EMA9 (332.51) < EMA21 (333.66) con RSI 44.3",
-      "updatedAt": "2026-12-14T23:11:38.671Z"
+      "updatedAt": "2026-12-14T23:59:25.906Z"
     },
     {
       "symbol": "MSFT",
@@ -3294,7 +3294,7 @@
       "rsi": 21.34,
       "action": "SELL",
       "reason": "Debilidad EMA9 (429.62) < EMA21 (431.92) con RSI 21.3",
-      "updatedAt": "2026-12-14T23:11:38.730Z"
+      "updatedAt": "2026-12-14T23:59:26.028Z"
     },
     {
       "symbol": "TSLA",
@@ -3306,7 +3306,7 @@
       "rsi": 49.3,
       "action": "HOLD",
       "reason": "Sin cruce confirmado · EMA9 363.91 / EMA21 363.03 · RSI 49.3",
-      "updatedAt": "2026-12-14T23:11:38.773Z"
+      "updatedAt": "2026-12-14T23:59:26.068Z"
     },
     {
       "symbol": "AMD",
@@ -3318,7 +3318,7 @@
       "rsi": 33.76,
       "action": "SELL",
       "reason": "Debilidad EMA9 (412.60) < EMA21 (415.52) con RSI 33.8",
-      "updatedAt": "2026-12-14T23:11:38.818Z"
+      "updatedAt": "2026-12-14T23:59:26.106Z"
     },
     {
       "symbol": "AMZN",
@@ -3330,7 +3330,7 @@
       "rsi": 63.7,
       "action": "BUY",
       "reason": "Cruce alcista EMA9 (253.65) > EMA21 (253.54) con RSI 63.7",
-      "updatedAt": "2026-12-14T23:11:38.862Z"
+      "updatedAt": "2026-12-14T23:59:26.145Z"
     }
   ],
   "quotes": {
@@ -3338,49 +3338,49 @@
       "price": 697.43,
       "changePct": 0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.544Z"
+      "updatedAt": "2026-12-14T23:59:25.798Z"
     },
     "QQQ": {
       "price": 631.8,
       "changePct": 0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.588Z"
+      "updatedAt": "2026-12-14T23:59:25.840Z"
     },
     "NVDA": {
       "price": 123.62,
       "changePct": 0.06,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.629Z"
+      "updatedAt": "2026-12-14T23:59:25.864Z"
     },
     "AAPL": {
       "price": 332.67,
       "changePct": 0.02,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.671Z"
+      "updatedAt": "2026-12-14T23:59:25.906Z"
     },
     "MSFT": {
       "price": 428.19,
       "changePct": -0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.730Z"
+      "updatedAt": "2026-12-14T23:59:26.028Z"
     },
     "TSLA": {
       "price": 362.57,
       "changePct": 0.04,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.773Z"
+      "updatedAt": "2026-12-14T23:59:26.068Z"
     },
     "AMD": {
       "price": 408.5,
       "changePct": 0.03,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.818Z"
+      "updatedAt": "2026-12-14T23:59:26.106Z"
     },
     "AMZN": {
       "price": 253.28,
       "changePct": 0.01,
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-14T23:11:38.862Z"
+      "updatedAt": "2026-12-14T23:59:26.145Z"
     }
   },
   "initialCapital": 1000,
