@@ -1,10 +1,18 @@
 [
   {
+    "timestamp": "2026-12-15T21:33:21.533Z",
+    "version": "4.0.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Ciclo v4.0.0 (Tue 16:33 ET) · Escala Compuesta: 1x · Riesgo: 1x",
+    "detail": null
+  },
+  {
     "timestamp": "2026-12-15T22:24:00.000Z",
     "version": "4.0.0",
     "level": "INFO",
     "symbol": "SYSTEM",
-    "message": "FERTRAIDING v4.0.0 inicializado \u00b7 Inter\u00e9s Compuesto + Multi-Timeframe (1H + 15M) + TP Parcial 50% + Trailing Stop \u00b7 Base 1.000 \u20ac",
+    "message": "FERTRAIDING v4.0.0 inicializado · Interés Compuesto + Multi-Timeframe (1H + 15M) + TP Parcial 50% + Trailing Stop · Base 1.000 €",
     "detail": null
   }
 ]
