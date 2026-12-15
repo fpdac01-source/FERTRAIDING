@@ -1,5 +1,5 @@
 /**
- * FERTRAIDING v4.0.0 - Motor de Interés Compuesto, Multi-Timeframe (1H + 15M) y Reconciliación Real
+ * FERTRAIDING v4.1.0 - Motor de Interés Compuesto, Multi-Timeframe (1H + 15M) y Reconciliación Real
  * Compatible 100% con los Secrets/Variables existentes:
  * - TWELVE_DATA_API_KEY (o respaldo automático Yahoo Finance / caché local)
  * - ALPACA_API_KEY, ALPACA_SECRET_KEY, ALPACA_PAPER (reconcilia saldo real/paper si existen claves)
@@ -28,25 +28,26 @@ const CONFIG = {
   initialCapital: 1000,
   minNotional: 90,
   maxDailyLossPct: 0.035,
+  partialTakeProfitRatio: 0.35, // 35% en TP1, 65% restante en Break-Even + Trailing
 
   STOCK: {
     maxPositions: 2,
     riskPerTradePct: 0.015,     // 1.5% sobre equidad compuesta
-    maxPositionCashPct: 0.36,
+    maxPositionCashPct: 0.42,
     stopLossPct: 0.018,         // -1.8% SL inicial
-    tp1TriggerPct: 0.024,       // +2.4% vende 50% parcial y mueve SL a Break-Even
-    trailingTrailPct: 0.015,    // 1.5% trailing en el 50% restante
-    takeProfitPct: 0.055,       // +5.5% TP2 final
+    tp1TriggerPct: 0.025,       // +2.5% vende 35% parcial y mueve SL a Break-Even
+    trailingTrailPct: 0.016,    // 1.6% trailing en el 65% restante
+    takeProfitPct: 0.060,       // +6.0% TP2 final
     slippagePct: 0.0005
   },
   CRYPTO: {
     maxPositions: 2,
     riskPerTradePct: 0.015,
-    maxPositionCashPct: 0.30,
+    maxPositionCashPct: 0.38,
     stopLossPct: 0.025,         // -2.5% SL inicial
-    tp1TriggerPct: 0.030,       // +3.0% vende 50% parcial y mueve SL a Break-Even
-    trailingTrailPct: 0.020,    // 2.0% trailing en el 50% restante
-    takeProfitPct: 0.075,       // +7.5% TP2 final
+    tp1TriggerPct: 0.032,       // +3.2% vende 35% parcial y mueve SL a Break-Even
+    trailingTrailPct: 0.022,    // 2.2% trailing en el 65% restante
+    takeProfitPct: 0.085,       // +8.5% TP2 final
     slippagePct: 0.0012
   },
 
@@ -95,7 +96,7 @@ function ensureDataFiles() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(STATE_FILE)) {
     fs.writeFileSync(STATE_FILE, JSON.stringify({
-      version: '4.0.0',
+      version: '4.1.0',
       mode24x7: true,
       lastRun: null,
       updatedAt: null,
@@ -133,7 +134,7 @@ function saveJSON(file, data) {
 function addLog(logs, level, symbol, message, detail = null) {
   const entry = {
     timestamp: new Date().toISOString(),
-    version: '4.0.0',
+    version: '4.1.0',
     level,
     symbol,
     message,
@@ -171,7 +172,7 @@ async function reconcileWithAlpaca(state, logs) {
 async function fetchYahooCandles(symbol, interval, range) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (FERTRAIDING/4.0.0)' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (FERTRAIDING/4.1.0)' } });
     if (!res.ok) return null;
     const data = await res.json();
     const result = data?.chart?.result?.[0];
@@ -222,7 +223,6 @@ async function fetchTwelveData15m(asset) {
 }
 
 async function getMultiTimeframeData(asset, state, logs) {
-  // 1. Velas de ejecución (15m)
   let source = 'TWELVE_DATA';
   let candles15m = await fetchTwelveData15m(asset);
   if (!candles15m) {
@@ -242,7 +242,6 @@ async function getMultiTimeframeData(asset, state, logs) {
     return null;
   }
 
-  // 2. Velas de contexto macro (1h) para confirmar tendencia superior
   const candles1h = await fetchYahooCandles(asset.symbol, '1h', '1mo');
   return { source, candles15m, candles1h: candles1h && candles1h.length >= 30 ? candles1h.slice(-60) : null };
 }
@@ -278,7 +277,6 @@ function evaluateMultiTimeframeStrategy(asset, mtf) {
   const changePct = prevPrice ? ((lastPrice - prevPrice) / prevPrice) * 100 : 0;
   const decimals = lastPrice < 10 ? 4 : 2;
 
-  // Macro 1H confirmation
   let htfBullish = true;
   if (candles1h) {
     const c1h = candles1h.map(c => c.close);
@@ -287,7 +285,6 @@ function evaluateMultiTimeframeStrategy(asset, mtf) {
     htfBullish = lastPrice > ema21_1h && ema21_1h >= ema50_1h * 0.998;
   }
 
-  // Execution 15M indicators
   const ema9 = computeEMA(closes.slice(-25), 9);
   const ema21 = computeEMA(closes.slice(-40), 21);
   const ema50Now = computeEMA(closes.slice(-65), 50);
@@ -341,7 +338,6 @@ function evaluateMultiTimeframeStrategy(asset, mtf) {
 }
 
 function getRiskThrottleFactor(closedTrades) {
-  // Si las últimas 2 operaciones cerradas fueron pérdidas, reduce riesgo a 0.65x para proteger el capital compuesto
   const lastTwo = closedTrades.slice(0, 2);
   if (lastTwo.length === 2 && lastTwo.every(t => Number(t.pnl) < 0)) {
     return 0.65;
@@ -354,7 +350,6 @@ function calculateCompoundedPositionSize(equity, cash, price, assetClass, qualit
   const decimals = price < 10 ? 4 : 2;
   const execPrice = Number((price * (1 + rules.slippagePct)).toFixed(decimals));
 
-  // Interés compuesto controlado: calcula sobre la equidad actual escalada por calidad y racha
   const scoreFactor = Math.max(0.8, Math.min(1, qualityScore / 100));
   const effectiveRiskPct = rules.riskPerTradePct * throttleFactor;
   const riskBudget = equity * effectiveRiskPct;
@@ -441,10 +436,12 @@ async function main() {
   const dailyStartEquity = prevState.dailyDateKey === todayKey ? Number(prevState.dailyStartEquity ?? baseEquity) : baseEquity;
   const closedTrades = Array.isArray(prevState.closedTrades) ? prevState.closedTrades : [];
   const throttleFactor = getRiskThrottleFactor(closedTrades);
+  const partialRatio = CONFIG.partialTakeProfitRatio;
+  const partialPctLabel = Math.round(partialRatio * 100);
 
   const state = {
     ...prevState,
-    version: '4.0.0',
+    version: '4.1.0',
     mode24x7: true,
     lastRun: nowIso,
     updatedAt: nowIso,
@@ -471,7 +468,7 @@ async function main() {
   const dailyLossPct = dailyStartEquity > 0 ? (dailyStartEquity - state.equity) / dailyStartEquity : 0;
   const dailyDrawdownLocked = dailyLossPct >= CONFIG.maxDailyLossPct;
 
-  addLog(logs, 'INFO', 'SYSTEM', `Ciclo v4.0.0 (${market.etTime}) · Escala Compuesta: ${state.compoundingMultiplier}x · Riesgo: ${throttleFactor}x`);
+  addLog(logs, 'INFO', 'SYSTEM', `Ciclo v4.1.0 (${market.etTime}) · Escala Compuesta: ${state.compoundingMultiplier}x · Riesgo: ${throttleFactor}x`);
 
   const evaluatedSignals = [];
   for (const asset of CONFIG.assets) {
@@ -497,16 +494,16 @@ async function main() {
 
       pos.highWaterMark = Math.max(Number(pos.highWaterMark || pos.entryPrice), sig.price);
 
-      // 1. Toma de beneficio parcial (50%) al alcanzar TP1 + paso a Break-Even
+      // 1. Toma de beneficio parcial (35%) al alcanzar TP1 + paso a Break-Even
       if (!pos.partialTaken && pos.tp1Price && sig.price >= pos.tp1Price && canCloseNow) {
-        const halfQty = Number((pos.qty * 0.5).toFixed(6));
-        const halfNotional = Number((pos.notional * 0.5).toFixed(2));
+        const partQty = Number((pos.qty * partialRatio).toFixed(6));
+        const partNotional = Number((pos.notional * partialRatio).toFixed(2));
         const exitPrice = Number((sig.price * (1 - rules.slippagePct)).toFixed(decimals));
-        const partialProceeds = Number((halfQty * exitPrice).toFixed(2));
-        const partialPnl = Number((partialProceeds - halfNotional).toFixed(2));
-        const partialPnlPct = Number(((partialPnl / halfNotional) * 100).toFixed(2));
+        const partialProceeds = Number((partQty * exitPrice).toFixed(2));
+        const partialPnl = Number((partialProceeds - partNotional).toFixed(2));
+        const partialPnlPct = Number(((partialPnl / partNotional) * 100).toFixed(2));
 
-        if (pos.alpacaOrderId) await closeAlpacaQty(asset.alpacaSymbol, halfQty, logs);
+        if (pos.alpacaOrderId) await closeAlpacaQty(asset.alpacaSymbol, partQty, logs);
 
         state.cash = Number((state.cash + partialProceeds).toFixed(2));
         state.realizedPnl = Number((state.realizedPnl + partialPnl).toFixed(2));
@@ -514,24 +511,24 @@ async function main() {
           symbol: asset.symbol,
           assetClass: asset.assetClass,
           side: 'BUY',
-          qty: halfQty,
+          qty: partQty,
           entryPrice: pos.entryPrice,
           exitPrice,
-          notional: halfNotional,
+          notional: partNotional,
           pnl: partialPnl,
           pnlPct: partialPnlPct,
-          closeReason: 'TP1_PARCIAL_50%',
+          closeReason: `TP1_PARCIAL_${partialPctLabel}%`,
           openedAt: pos.openedAt,
           closedAt: sig.updatedAt
         });
 
-        pos.qty = Number((pos.qty - halfQty).toFixed(6));
-        pos.notional = Number((pos.notional - halfNotional).toFixed(2));
+        pos.qty = Number((pos.qty - partQty).toFixed(6));
+        pos.notional = Number((pos.notional - partNotional).toFixed(2));
         pos.partialTaken = true;
         pos.breakEvenActive = true;
         pos.stopLossPrice = Number((pos.entryPrice * 1.0015).toFixed(decimals));
 
-        addLog(logs, 'TRADE', asset.symbol, `TP1 Parcial 50% (+${partialPnl} €) · Resto protegido con Break-Even & Trailing`);
+        addLog(logs, 'TRADE', asset.symbol, `TP1 Parcial ${partialPctLabel}% (+${partialPnl} €) · Resto protegido con Break-Even & Trailing`);
       }
 
       // 2. Trailing Stop dinámico sobre el tramo activo
@@ -636,7 +633,7 @@ async function main() {
 
   saveJSON(STATE_FILE, state);
   saveJSON(LOGS_FILE, logs);
-  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v4.0.0 · Equidad: ${state.equity} € (${state.compoundingMultiplier}x) · Caja: ${state.cash} € · MaxDD: ${state.maxDrawdownPct}%`);
+  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v4.1.0 · Equidad: ${state.equity} € (${state.compoundingMultiplier}x) · Caja: ${state.cash} € · MaxDD: ${state.maxDrawdownPct}%`);
 }
 
 main().catch((err) => {
