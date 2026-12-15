@@ -2,7 +2,7 @@ name: FERTRAIDING v4.0.0 (Interés Compuesto + Multi-Timeframe)
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       allow_after_hours_exec:
