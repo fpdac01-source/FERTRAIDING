@@ -1,5 +1,162 @@
 [
   {
+    "timestamp": "2026-12-15T20:57:19.479Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AMZN",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.424Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AMZN",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.423Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AMD",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.379Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AMD",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.379Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "TSLA",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.320Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "TSLA",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.320Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "MSFT",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.273Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "MSFT",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.273Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AAPL",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.226Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AAPL",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.226Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "NVDA",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.176Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "NVDA",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.176Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "QQQ",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.127Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "QQQ",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:19.127Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "SPY",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T20:57:18.992Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "SPY",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T20:57:18.988Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Ciclo continuo 24/7 iniciado · Prueba realista con base 1000 €",
+    "detail": {
+      "version": "3.4.1",
+      "paperMode": true,
+      "hasTwelveData": false,
+      "hasAlpaca": false
+    }
+  },
+  {
     "timestamp": "2026-12-15T19:54:30.210Z",
     "version": "3.4.1",
     "level": "TRADE",
@@ -2157,163 +2314,6 @@
     "version": "3.4.1",
     "level": "INFO",
     "symbol": "MSFT",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.671Z",
-    "version": "3.4.1",
-    "level": "WARN",
-    "symbol": "MSFT",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.671Z",
-    "version": "3.4.1",
-    "level": "INFO",
-    "symbol": "AAPL",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.629Z",
-    "version": "3.4.1",
-    "level": "WARN",
-    "symbol": "AAPL",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.628Z",
-    "version": "3.4.1",
-    "level": "INFO",
-    "symbol": "NVDA",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.588Z",
-    "version": "3.4.1",
-    "level": "WARN",
-    "symbol": "NVDA",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.588Z",
-    "version": "3.4.1",
-    "level": "INFO",
-    "symbol": "QQQ",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.544Z",
-    "version": "3.4.1",
-    "level": "WARN",
-    "symbol": "QQQ",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.544Z",
-    "version": "3.4.1",
-    "level": "INFO",
-    "symbol": "SPY",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.423Z",
-    "version": "3.4.1",
-    "level": "WARN",
-    "symbol": "SPY",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T23:11:38.420Z",
-    "version": "3.4.1",
-    "level": "INFO",
-    "symbol": "SYSTEM",
-    "message": "Ciclo continuo 24/7 iniciado · Prueba realista con base 1000 €",
-    "detail": {
-      "version": "3.4.1",
-      "paperMode": true,
-      "hasTwelveData": false,
-      "hasAlpaca": false
-    }
-  },
-  {
-    "timestamp": "2026-12-14T22:55:45.113Z",
-    "version": "3.4.0",
-    "level": "INFO",
-    "symbol": "TSLA",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T22:55:45.062Z",
-    "version": "3.4.0",
-    "level": "WARN",
-    "symbol": "TSLA",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T22:55:45.062Z",
-    "version": "3.4.0",
-    "level": "INFO",
-    "symbol": "MSFT",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T22:55:45.004Z",
-    "version": "3.4.0",
-    "level": "WARN",
-    "symbol": "MSFT",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T22:55:45.004Z",
-    "version": "3.4.0",
-    "level": "INFO",
-    "symbol": "AAPL",
-    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
-    "detail": {
-      "count": 50
-    }
-  },
-  {
-    "timestamp": "2026-12-14T22:55:44.914Z",
-    "version": "3.4.0",
-    "level": "WARN",
-    "symbol": "AAPL",
-    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
-    "detail": null
-  },
-  {
-    "timestamp": "2026-12-14T22:55:44.914Z",
-    "version": "3.4.0",
-    "level": "INFO",
-    "symbol": "NVDA",
     "message": "Velas obtenidas mediante respaldo Yahoo Finance",
     "detail": {
       "count": 50
