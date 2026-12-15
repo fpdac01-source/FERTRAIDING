@@ -1,0 +1,17 @@
+{
+  "version": "3.7.0",
+  "mode24x7": true,
+  "lastRun": null,
+  "updatedAt": null,
+  "initialCapital": 1000,
+  "equity": 1000,
+  "cash": 1000,
+  "realizedPnl": 0,
+  "dailyStartEquity": 1000,
+  "dailyDateKey": "2026-12-15",
+  "positions": [],
+  "closedTrades": [],
+  "historyCache": {},
+  "signals": [],
+  "quotes": {}
+}
