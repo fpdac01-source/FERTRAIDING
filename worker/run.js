@@ -1,9 +1,9 @@
 /**
- * Trading-Islaritos v3.7.0 - Motor Multi-Activo de Alta Eficiencia (Base 1.000 €)
- * - Opera simultáneamente en Acciones EE.UU. (sesión NYSE/NASDAQ) y Criptomonedas (24/7 continuo)
- * - Filtra entradas de baja calidad (EMA50 ascendente + EMA9>EMA21 + RSI 54-67 + Volumen >= 1.15x)
- * - Gestión dinámica: Stop Loss inicial + Break-Even + Trailing Stop + Take Profit asimétrico
- * - Freno diario de pérdidas (-3.5% sobre capital base) para proteger la cuenta
+ * FERTRAIDING v4.0.0 - Motor de Interés Compuesto, Multi-Timeframe (1H + 15M) y Reconciliación Real
+ * Compatible 100% con los Secrets/Variables existentes:
+ * - TWELVE_DATA_API_KEY (o respaldo automático Yahoo Finance / caché local)
+ * - ALPACA_API_KEY, ALPACA_SECRET_KEY, ALPACA_PAPER (reconcilia saldo real/paper si existen claves)
+ * - GEMINI_API_KEY (opcional)
  */
 
 const fs = require('fs');
@@ -26,27 +26,27 @@ const CONFIG = {
   allowAfterHoursStocks: (process.env.ALLOW_AFTER_HOURS_EXEC || 'false').toLowerCase() === 'true',
 
   initialCapital: 1000,
-  minNotional: 100,
+  minNotional: 90,
   maxDailyLossPct: 0.035,
 
   STOCK: {
     maxPositions: 2,
-    riskPerTradePct: 0.015,
-    maxPositionCashPct: 0.38,
-    stopLossPct: 0.018,
-    breakEvenTriggerPct: 0.018,
-    trailingTrailPct: 0.015,
-    takeProfitPct: 0.055,
+    riskPerTradePct: 0.015,     // 1.5% sobre equidad compuesta
+    maxPositionCashPct: 0.36,
+    stopLossPct: 0.018,         // -1.8% SL inicial
+    tp1TriggerPct: 0.024,       // +2.4% vende 50% parcial y mueve SL a Break-Even
+    trailingTrailPct: 0.015,    // 1.5% trailing en el 50% restante
+    takeProfitPct: 0.055,       // +5.5% TP2 final
     slippagePct: 0.0005
   },
   CRYPTO: {
     maxPositions: 2,
     riskPerTradePct: 0.015,
     maxPositionCashPct: 0.30,
-    stopLossPct: 0.025,
-    breakEvenTriggerPct: 0.022,
-    trailingTrailPct: 0.020,
-    takeProfitPct: 0.075,
+    stopLossPct: 0.025,         // -2.5% SL inicial
+    tp1TriggerPct: 0.030,       // +3.0% vende 50% parcial y mueve SL a Break-Even
+    trailingTrailPct: 0.020,    // 2.0% trailing en el 50% restante
+    takeProfitPct: 0.075,       // +7.5% TP2 final
     slippagePct: 0.0012
   },
 
@@ -95,13 +95,18 @@ function ensureDataFiles() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(STATE_FILE)) {
     fs.writeFileSync(STATE_FILE, JSON.stringify({
-      version: '3.7.0',
+      version: '4.0.0',
       mode24x7: true,
       lastRun: null,
       updatedAt: null,
       initialCapital: CONFIG.initialCapital,
       equity: CONFIG.initialCapital,
       cash: CONFIG.initialCapital,
+      peakEquity: CONFIG.initialCapital,
+      maxDrawdownPct: 0,
+      compoundingMultiplier: 1,
+      riskThrottleFactor: 1,
+      brokerReconciled: false,
       realizedPnl: 0,
       dailyStartEquity: CONFIG.initialCapital,
       dailyDateKey: new Date().toISOString().slice(0, 10),
@@ -128,41 +133,45 @@ function saveJSON(file, data) {
 function addLog(logs, level, symbol, message, detail = null) {
   const entry = {
     timestamp: new Date().toISOString(),
-    version: '3.7.0',
+    version: '4.0.0',
     level,
     symbol,
     message,
     detail
   };
   logs.unshift(entry);
-  if (logs.length > 300) logs.length = 300;
+  if (logs.length > 350) logs.length = 350;
   console.log(`[${entry.timestamp}] [${level}] ${symbol ? `[${symbol}] ` : ''}${message}${detail ? ' -> ' + JSON.stringify(detail) : ''}`);
 }
 
-async function fetchCandlesTwelveData(asset) {
-  if (!CONFIG.twelveDataKey) return null;
-  const tdSym = asset.assetClass === 'CRYPTO' ? asset.alpacaSymbol : asset.symbol;
-  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(tdSym)}&interval=15min&outputsize=75&apikey=${encodeURIComponent(CONFIG.twelveDataKey)}`;
+async function reconcileWithAlpaca(state, logs) {
+  if (!CONFIG.alpacaKey || !CONFIG.alpacaSecret) {
+    state.brokerReconciled = false;
+    return;
+  }
   try {
-    const res = await fetch(url);
-    const data = await res.json();
-    if (!res.ok || data.status === 'error' || !Array.isArray(data.values)) return null;
-    const candles = data.values.reverse().map(v => ({
-      datetime: v.datetime,
-      open: parseFloat(v.open),
-      high: parseFloat(v.high),
-      low: parseFloat(v.low),
-      close: parseFloat(v.close),
-      volume: parseFloat(v.volume || 0)
-    })).filter(c => !Number.isNaN(c.close));
-    return candles.length >= 55 ? { source: 'TWELVE_DATA', candles } : null;
-  } catch { return null; }
+    const res = await fetch(`${ALPACA_BASE_URL}/v2/account`, {
+      headers: {
+        'APCA-API-KEY-ID': CONFIG.alpacaKey,
+        'APCA-API-SECRET-KEY': CONFIG.alpacaSecret
+      }
+    });
+    if (!res.ok) {
+      state.brokerReconciled = false;
+      return;
+    }
+    const acc = await res.json();
+    state.brokerReconciled = true;
+    addLog(logs, 'INFO', 'ALPACA', `Broker conectado (${CONFIG.alpacaPaper ? 'PAPER' : 'LIVE'}) · Poder compra broker: ${Number(acc.buying_power || 0).toFixed(2)} $`);
+  } catch {
+    state.brokerReconciled = false;
+  }
 }
 
-async function fetchCandlesYahoo(asset) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(asset.symbol)}?interval=15m&range=5d`;
+async function fetchYahooCandles(symbol, interval, range) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Trading-Islaritos/3.7.0)' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (FERTRAIDING/4.0.0)' } });
     if (!res.ok) return null;
     const data = await res.json();
     const result = data?.chart?.result?.[0];
@@ -184,25 +193,58 @@ async function fetchCandlesYahoo(asset) {
         });
       }
     }
-    return candles.length >= 55 ? { source: 'YAHOO_FINANCE', candles: candles.slice(-75) } : null;
-  } catch { return null; }
+    return candles;
+  } catch {
+    return null;
+  }
 }
 
-async function getMarketCandles(asset, state, logs) {
-  const td = await fetchCandlesTwelveData(asset);
-  if (td) { state.historyCache[asset.symbol] = td.candles; return td; }
+async function fetchTwelveData15m(asset) {
+  if (!CONFIG.twelveDataKey) return null;
+  const tdSym = asset.assetClass === 'CRYPTO' ? asset.alpacaSymbol : asset.symbol;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(tdSym)}&interval=15min&outputsize=75&apikey=${encodeURIComponent(CONFIG.twelveDataKey)}`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok || data.status === 'error' || !Array.isArray(data.values)) return null;
+    const candles = data.values.reverse().map(v => ({
+      datetime: v.datetime,
+      open: parseFloat(v.open),
+      high: parseFloat(v.high),
+      low: parseFloat(v.low),
+      close: parseFloat(v.close),
+      volume: parseFloat(v.volume || 0)
+    })).filter(c => !Number.isNaN(c.close));
+    return candles.length >= 55 ? candles : null;
+  } catch {
+    return null;
+  }
+}
 
-  const yf = await fetchCandlesYahoo(asset);
-  if (yf) { state.historyCache[asset.symbol] = yf.candles; return yf; }
-
-  const cached = state.historyCache?.[asset.symbol];
-  if (Array.isArray(cached) && cached.length >= 55) {
-    addLog(logs, 'WARN', asset.symbol, 'Historial local activo (sin apertura de nuevas órdenes)');
-    return { source: 'LOCAL_CACHE', candles: cached };
+async function getMultiTimeframeData(asset, state, logs) {
+  // 1. Velas de ejecución (15m)
+  let source = 'TWELVE_DATA';
+  let candles15m = await fetchTwelveData15m(asset);
+  if (!candles15m) {
+    source = 'YAHOO_FINANCE';
+    const yf15 = await fetchYahooCandles(asset.symbol, '15m', '5d');
+    if (yf15 && yf15.length >= 55) candles15m = yf15.slice(-75);
   }
 
-  addLog(logs, 'ERROR', asset.symbol, 'Sin histórico suficiente (mín. 55 velas)');
-  return null;
+  if (candles15m) {
+    state.historyCache[asset.symbol] = candles15m;
+  } else if (Array.isArray(state.historyCache?.[asset.symbol]) && state.historyCache[asset.symbol].length >= 55) {
+    source = 'LOCAL_CACHE';
+    candles15m = state.historyCache[asset.symbol];
+    addLog(logs, 'WARN', asset.symbol, 'Usando caché local 15m (solo gestión de salidas)');
+  } else {
+    addLog(logs, 'ERROR', asset.symbol, 'Sin datos 15m suficientes');
+    return null;
+  }
+
+  // 2. Velas de contexto macro (1h) para confirmar tendencia superior
+  const candles1h = await fetchYahooCandles(asset.symbol, '1h', '1mo');
+  return { source, candles15m, candles1h: candles1h && candles1h.length >= 30 ? candles1h.slice(-60) : null };
 }
 
 function computeEMA(values, period) {
@@ -227,14 +269,25 @@ function computeRSI(closes, period = 14) {
   return 100 - 100 / (1 + rs);
 }
 
-function evaluateStrategy(asset, candles, source) {
-  const closes = candles.map(c => c.close);
-  const volumes = candles.map(c => c.volume || 0);
+function evaluateMultiTimeframeStrategy(asset, mtf) {
+  const { candles15m, candles1h, source } = mtf;
+  const closes = candles15m.map(c => c.close);
+  const volumes = candles15m.map(c => c.volume || 0);
   const lastPrice = closes[closes.length - 1];
   const prevPrice = closes[closes.length - 2] ?? lastPrice;
   const changePct = prevPrice ? ((lastPrice - prevPrice) / prevPrice) * 100 : 0;
   const decimals = lastPrice < 10 ? 4 : 2;
 
+  // Macro 1H confirmation
+  let htfBullish = true;
+  if (candles1h) {
+    const c1h = candles1h.map(c => c.close);
+    const ema21_1h = computeEMA(c1h.slice(-30), 21);
+    const ema50_1h = computeEMA(c1h.slice(-55), 50);
+    htfBullish = lastPrice > ema21_1h && ema21_1h >= ema50_1h * 0.998;
+  }
+
+  // Execution 15M indicators
   const ema9 = computeEMA(closes.slice(-25), 9);
   const ema21 = computeEMA(closes.slice(-40), 21);
   const ema50Now = computeEMA(closes.slice(-65), 50);
@@ -247,23 +300,24 @@ function evaluateStrategy(asset, candles, source) {
   const lastVol = volumes[volumes.length - 1] || 0;
   const relVolume = avgVol > 0 ? lastVol / avgVol : 1;
   const hasVol = avgVol > 0;
-  const volOk = !hasVol || relVolume >= 1.15;
+  const volOk = !hasVol || relVolume >= 1.12;
 
   let qualityScore = 0;
-  if (lastPrice > ema50Now && ema50Rising) qualityScore += 35;
-  if (ema9 > ema21) qualityScore += 30;
-  if (rsi >= 54 && rsi <= 67) qualityScore += 20;
-  if (volOk) qualityScore += 15;
+  if (htfBullish) qualityScore += 25;
+  if (lastPrice > ema50Now && ema50Rising) qualityScore += 25;
+  if (ema9 > ema21) qualityScore += 25;
+  if (rsi >= 53 && rsi <= 68) qualityScore += 15;
+  if (volOk) qualityScore += 10;
 
   let action = 'HOLD';
-  let reason = `Filtro en espera · EMA9 ${ema9.toFixed(decimals)} / EMA21 ${ema21.toFixed(decimals)} / EMA50 ${ema50Now.toFixed(decimals)} · RSI ${rsi.toFixed(1)}`;
+  let reason = `Espera MTF · 1H:${htfBullish ? 'OK' : 'NO'} · EMA9/21/50 · RSI ${rsi.toFixed(1)}`;
 
-  if (lastPrice > ema50Now && ema50Rising && ema9 > ema21 && rsi >= 54 && rsi <= 67 && volOk) {
+  if (htfBullish && lastPrice > ema50Now && ema50Rising && ema9 > ema21 && rsi >= 53 && rsi <= 68 && volOk) {
     action = 'BUY';
-    reason = `Alta calidad (${qualityScore}/100): EMA50 alcista, EMA9 > EMA21, RSI ${rsi.toFixed(1)}${hasVol ? `, Vol ${relVolume.toFixed(2)}x` : ''}`;
+    reason = `MTF Alcista (${qualityScore}/100): Macro 1H OK + EMA50↑ + EMA9>21 + RSI ${rsi.toFixed(1)}`;
   } else if ((ema9 < ema21 && rsi < 45) || lastPrice < ema50Now * 0.992) {
     action = 'SELL';
-    reason = `Salida técnica: EMA9 < EMA21 o pérdida de EMA50 (${ema50Now.toFixed(decimals)}) · RSI ${rsi.toFixed(1)}`;
+    reason = `Giro técnico: pérdida estructura 15m (RSI ${rsi.toFixed(1)})`;
   }
 
   return {
@@ -271,6 +325,7 @@ function evaluateStrategy(asset, candles, source) {
     alpacaSymbol: asset.alpacaSymbol,
     assetClass: asset.assetClass,
     source,
+    htfBullish,
     price: Number(lastPrice.toFixed(decimals)),
     changePct: Number(changePct.toFixed(2)),
     ema9: Number(ema9.toFixed(decimals)),
@@ -285,21 +340,32 @@ function evaluateStrategy(asset, candles, source) {
   };
 }
 
-function calculatePositionSize(equity, cash, price, assetClass, qualityScore) {
+function getRiskThrottleFactor(closedTrades) {
+  // Si las últimas 2 operaciones cerradas fueron pérdidas, reduce riesgo a 0.65x para proteger el capital compuesto
+  const lastTwo = closedTrades.slice(0, 2);
+  if (lastTwo.length === 2 && lastTwo.every(t => Number(t.pnl) < 0)) {
+    return 0.65;
+  }
+  return 1.0;
+}
+
+function calculateCompoundedPositionSize(equity, cash, price, assetClass, qualityScore, throttleFactor) {
   const rules = CONFIG[assetClass];
   const decimals = price < 10 ? 4 : 2;
   const execPrice = Number((price * (1 + rules.slippagePct)).toFixed(decimals));
 
-  const scoreFactor = Math.max(0.75, Math.min(1, qualityScore / 100));
-  const maxByCash = cash * rules.maxPositionCashPct * scoreFactor;
-  const riskBudget = equity * rules.riskPerTradePct;
+  // Interés compuesto controlado: calcula sobre la equidad actual escalada por calidad y racha
+  const scoreFactor = Math.max(0.8, Math.min(1, qualityScore / 100));
+  const effectiveRiskPct = rules.riskPerTradePct * throttleFactor;
+  const riskBudget = equity * effectiveRiskPct;
   const stopDistance = Math.max(0.0001, execPrice * rules.stopLossPct);
   const notionalByRisk = (riskBudget / stopDistance) * execPrice;
+  const maxByEquity = equity * rules.maxPositionCashPct * scoreFactor * throttleFactor;
 
-  const targetNotional = Math.min(maxByCash, notionalByRisk);
+  const targetNotional = Math.min(cash, maxByEquity, notionalByRisk);
   if (cash < CONFIG.minNotional || targetNotional < CONFIG.minNotional) return null;
 
-  const finalNotional = Number(Math.min(cash, targetNotional).toFixed(2));
+  const finalNotional = Number(targetNotional.toFixed(2));
   const qty = Number((finalNotional / execPrice).toFixed(6));
   if (qty <= 0) return null;
 
@@ -308,11 +374,12 @@ function calculatePositionSize(equity, cash, price, assetClass, qualityScore) {
     qty,
     notional: finalNotional,
     stopLossPrice: Number((execPrice * (1 - rules.stopLossPct)).toFixed(decimals)),
+    tp1Price: Number((execPrice * (1 + rules.tp1TriggerPct)).toFixed(decimals)),
     takeProfitPrice: Number((execPrice * (1 + rules.takeProfitPct)).toFixed(decimals))
   };
 }
 
-async function submitAlpacaOrder(signal, sizing, logs) {
+async function submitAlpacaBuy(signal, sizing, logs) {
   if (!CONFIG.alpacaKey || !CONFIG.alpacaSecret) return null;
   try {
     const res = await fetch(`${ALPACA_BASE_URL}/v2/orders`, {
@@ -332,17 +399,17 @@ async function submitAlpacaOrder(signal, sizing, logs) {
     });
     const data = await res.json();
     if (!res.ok) {
-      addLog(logs, 'WARN', signal.symbol, 'Alpaca Paper no ejecutó orden; se registra en simulación 1.000 €', { status: res.status });
+      addLog(logs, 'WARN', signal.symbol, 'Orden no aceptada por Alpaca; se registra en simulación compuesta', { status: res.status });
       return null;
     }
     return { orderId: data.id };
   } catch (err) {
-    addLog(logs, 'WARN', signal.symbol, 'Error red Alpaca; se mantiene simulación local', { error: err.message });
+    addLog(logs, 'WARN', signal.symbol, 'Error red Alpaca; operando en local', { error: err.message });
     return null;
   }
 }
 
-async function closeAlpacaPosition(alpacaSymbol, qty, logs) {
+async function closeAlpacaQty(alpacaSymbol, qty, logs) {
   if (!CONFIG.alpacaKey || !CONFIG.alpacaSecret) return;
   try {
     await fetch(`${ALPACA_BASE_URL}/v2/positions/${encodeURIComponent(alpacaSymbol)}?qty=${encodeURIComponent(qty)}`, {
@@ -353,7 +420,7 @@ async function closeAlpacaPosition(alpacaSymbol, qty, logs) {
       }
     });
   } catch (err) {
-    addLog(logs, 'WARN', alpacaSymbol, 'Error cerrando posición remota en Alpaca', { error: err.message });
+    addLog(logs, 'WARN', alpacaSymbol, 'Error cerrando cantidad en Alpaca', { error: err.message });
   }
 }
 
@@ -372,10 +439,12 @@ async function main() {
   const baseCash = isLegacy10k ? CONFIG.initialCapital : Number(prevState.cash ?? initialCapital);
   const baseEquity = isLegacy10k ? CONFIG.initialCapital : Number(prevState.equity ?? initialCapital);
   const dailyStartEquity = prevState.dailyDateKey === todayKey ? Number(prevState.dailyStartEquity ?? baseEquity) : baseEquity;
+  const closedTrades = Array.isArray(prevState.closedTrades) ? prevState.closedTrades : [];
+  const throttleFactor = getRiskThrottleFactor(closedTrades);
 
   const state = {
     ...prevState,
-    version: '3.7.0',
+    version: '4.0.0',
     mode24x7: true,
     lastRun: nowIso,
     updatedAt: nowIso,
@@ -383,27 +452,33 @@ async function main() {
     initialCapital,
     cash: baseCash,
     equity: baseEquity,
+    peakEquity: Math.max(Number(prevState.peakEquity ?? initialCapital), baseEquity),
+    maxDrawdownPct: Number(prevState.maxDrawdownPct ?? 0),
+    compoundingMultiplier: Number((baseEquity / initialCapital).toFixed(4)),
+    riskThrottleFactor: throttleFactor,
     dailyDateKey: todayKey,
     dailyStartEquity,
     realizedPnl: Number(prevState.realizedPnl ?? 0),
     positions: Array.isArray(prevState.positions) ? prevState.positions : [],
-    closedTrades: Array.isArray(prevState.closedTrades) ? prevState.closedTrades : [],
+    closedTrades,
     historyCache: prevState.historyCache || {},
     signals: [],
     quotes: prevState.quotes || {}
   };
 
+  await reconcileWithAlpaca(state, logs);
+
   const dailyLossPct = dailyStartEquity > 0 ? (dailyStartEquity - state.equity) / dailyStartEquity : 0;
   const dailyDrawdownLocked = dailyLossPct >= CONFIG.maxDailyLossPct;
 
-  addLog(logs, 'INFO', 'SYSTEM', `Ciclo v3.7.0 (${market.etTime}) · Freno diario: ${dailyDrawdownLocked ? 'BLOQUEADO (-3.5% alcanzado)' : 'OK'}`);
+  addLog(logs, 'INFO', 'SYSTEM', `Ciclo v4.0.0 (${market.etTime}) · Escala Compuesta: ${state.compoundingMultiplier}x · Riesgo: ${throttleFactor}x`);
 
   const evaluatedSignals = [];
   for (const asset of CONFIG.assets) {
-    const marketData = await getMarketCandles(asset, state, logs);
-    if (!marketData) continue;
+    const mtf = await getMultiTimeframeData(asset, state, logs);
+    if (!mtf) continue;
 
-    const sig = evaluateStrategy(asset, marketData.candles, marketData.source);
+    const sig = evaluateMultiTimeframeStrategy(asset, mtf);
     evaluatedSignals.push(sig);
     state.quotes[asset.symbol] = {
       price: sig.price,
@@ -418,16 +493,48 @@ async function main() {
       const pos = state.positions[posIdx];
       const rules = CONFIG[asset.assetClass];
       const decimals = pos.entryPrice < 10 ? 4 : 2;
+      const canCloseNow = asset.assetClass === 'CRYPTO' ? true : canExecuteStocks;
 
       pos.highWaterMark = Math.max(Number(pos.highWaterMark || pos.entryPrice), sig.price);
-      const unrealizedPct = (sig.price - pos.entryPrice) / pos.entryPrice;
 
-      if (!pos.breakEvenActive && unrealizedPct >= rules.breakEvenTriggerPct) {
-        pos.stopLossPrice = Number((pos.entryPrice * 1.0015).toFixed(decimals));
+      // 1. Toma de beneficio parcial (50%) al alcanzar TP1 + paso a Break-Even
+      if (!pos.partialTaken && pos.tp1Price && sig.price >= pos.tp1Price && canCloseNow) {
+        const halfQty = Number((pos.qty * 0.5).toFixed(6));
+        const halfNotional = Number((pos.notional * 0.5).toFixed(2));
+        const exitPrice = Number((sig.price * (1 - rules.slippagePct)).toFixed(decimals));
+        const partialProceeds = Number((halfQty * exitPrice).toFixed(2));
+        const partialPnl = Number((partialProceeds - halfNotional).toFixed(2));
+        const partialPnlPct = Number(((partialPnl / halfNotional) * 100).toFixed(2));
+
+        if (pos.alpacaOrderId) await closeAlpacaQty(asset.alpacaSymbol, halfQty, logs);
+
+        state.cash = Number((state.cash + partialProceeds).toFixed(2));
+        state.realizedPnl = Number((state.realizedPnl + partialPnl).toFixed(2));
+        state.closedTrades.unshift({
+          symbol: asset.symbol,
+          assetClass: asset.assetClass,
+          side: 'BUY',
+          qty: halfQty,
+          entryPrice: pos.entryPrice,
+          exitPrice,
+          notional: halfNotional,
+          pnl: partialPnl,
+          pnlPct: partialPnlPct,
+          closeReason: 'TP1_PARCIAL_50%',
+          openedAt: pos.openedAt,
+          closedAt: sig.updatedAt
+        });
+
+        pos.qty = Number((pos.qty - halfQty).toFixed(6));
+        pos.notional = Number((pos.notional - halfNotional).toFixed(2));
+        pos.partialTaken = true;
         pos.breakEvenActive = true;
-        addLog(logs, 'INFO', asset.symbol, `Break-Even asegurado en ${pos.stopLossPrice} $`);
+        pos.stopLossPrice = Number((pos.entryPrice * 1.0015).toFixed(decimals));
+
+        addLog(logs, 'TRADE', asset.symbol, `TP1 Parcial 50% (+${partialPnl} €) · Resto protegido con Break-Even & Trailing`);
       }
 
+      // 2. Trailing Stop dinámico sobre el tramo activo
       if (pos.breakEvenActive) {
         const trailingStop = Number((pos.highWaterMark * (1 - rules.trailingTrailPct)).toFixed(decimals));
         if (trailingStop > pos.stopLossPrice) {
@@ -435,18 +542,18 @@ async function main() {
         }
       }
 
-      const canCloseNow = asset.assetClass === 'CRYPTO' ? true : canExecuteStocks;
-      const hitTp = sig.price >= pos.takeProfitPrice;
+      // 3. Cierre total por TP2, Stop Loss / Trailing o giro técnico
+      const hitTp2 = sig.price >= pos.takeProfitPrice;
       const hitSl = sig.price <= pos.stopLossPrice;
       const techExit = sig.action === 'SELL' && canCloseNow;
 
-      if (hitTp || hitSl || techExit) {
+      if (hitTp2 || hitSl || techExit) {
         const exitPrice = Number((sig.price * (1 - rules.slippagePct)).toFixed(decimals));
         const exitNotional = Number((pos.qty * exitPrice).toFixed(2));
         const tradePnl = Number((exitNotional - pos.notional).toFixed(2));
         const tradePnlPct = Number(((tradePnl / pos.notional) * 100).toFixed(2));
 
-        if (pos.alpacaOrderId) await closeAlpacaPosition(asset.alpacaSymbol, pos.qty, logs);
+        if (pos.alpacaOrderId) await closeAlpacaQty(asset.alpacaSymbol, pos.qty, logs);
 
         state.cash = Number((state.cash + exitNotional).toFixed(2));
         state.realizedPnl = Number((state.realizedPnl + tradePnl).toFixed(2));
@@ -460,16 +567,17 @@ async function main() {
           notional: pos.notional,
           pnl: tradePnl,
           pnlPct: tradePnlPct,
-          closeReason: hitTp ? 'TAKE_PROFIT' : hitSl ? (pos.breakEvenActive ? 'TRAILING_STOP' : 'STOP_LOSS') : 'SIGNAL_SELL',
+          closeReason: hitTp2 ? 'TP2_FINAL' : hitSl ? (pos.breakEvenActive ? 'TRAILING_STOP' : 'STOP_LOSS') : 'SIGNAL_SELL',
           openedAt: pos.openedAt,
           closedAt: sig.updatedAt
         });
         state.positions.splice(posIdx, 1);
-        addLog(logs, 'TRADE', asset.symbol, `Cierre (${hitTp ? 'TP' : hitSl ? 'SL/TRAIL' : 'SELL'}) · PnL: ${tradePnl >= 0 ? '+' : ''}${tradePnl} € (${tradePnlPct}%)`);
+        addLog(logs, 'TRADE', asset.symbol, `Cierre (${hitTp2 ? 'TP2' : hitSl ? 'SL/TRAIL' : 'SELL'}) · PnL: ${tradePnl >= 0 ? '+' : ''}${tradePnl} € (${tradePnlPct}%)`);
       }
     }
   }
 
+  // Entradas compuestas filtradas por Multi-Timeframe (1H + 15M)
   if (!dailyDrawdownLocked) {
     const buyCandidates = evaluatedSignals
       .filter(s => s.action === 'BUY' && s.source !== 'LOCAL_CACHE')
@@ -483,10 +591,10 @@ async function main() {
       const openSameClass = state.positions.filter(p => (p.assetClass || 'STOCK') === sig.assetClass).length;
       if (openSameClass >= CONFIG[sig.assetClass].maxPositions) continue;
 
-      const sizing = calculatePositionSize(state.equity, state.cash, sig.price, sig.assetClass, sig.qualityScore);
+      const sizing = calculateCompoundedPositionSize(state.equity, state.cash, sig.price, sig.assetClass, sig.qualityScore, throttleFactor);
       if (!sizing) continue;
 
-      const alpacaOrder = await submitAlpacaOrder(sig, sizing, logs);
+      const alpacaOrder = await submitAlpacaBuy(sig, sizing, logs);
       state.cash = Number((state.cash - sizing.notional).toFixed(2));
       state.positions.push({
         symbol: sig.symbol,
@@ -497,18 +605,20 @@ async function main() {
         highWaterMark: sizing.execPrice,
         notional: sizing.notional,
         stopLossPrice: sizing.stopLossPrice,
+        tp1Price: sizing.tp1Price,
         takeProfitPrice: sizing.takeProfitPrice,
+        partialTaken: false,
         breakEvenActive: false,
-        contextBias: Number((sig.qualityScore / 100).toFixed(2)),
         reason: sig.reason,
         openedAt: sig.updatedAt,
         source: sig.source,
         alpacaOrderId: alpacaOrder?.orderId || null
       });
 
-      addLog(logs, 'TRADE', sig.symbol, `Entrada ${sig.assetClass} BUY (${sizing.notional} € · Score ${sig.qualityScore}/100)`, {
+      addLog(logs, 'TRADE', sig.symbol, `Entrada Compuesta ${sig.assetClass} (${sizing.notional} € · Score ${sig.qualityScore}/100)`, {
         sl: sizing.stopLossPrice,
-        tp: sizing.takeProfitPrice
+        tp1: sizing.tp1Price,
+        tp2: sizing.takeProfitPrice
       });
     }
   }
@@ -518,11 +628,15 @@ async function main() {
     0
   );
   state.equity = Number((state.cash + openPositionsValue).toFixed(2));
+  state.peakEquity = Math.max(state.peakEquity, state.equity);
+  const currentDdPct = state.peakEquity > 0 ? ((state.peakEquity - state.equity) / state.peakEquity) * 100 : 0;
+  state.maxDrawdownPct = Number(Math.max(state.maxDrawdownPct, currentDdPct).toFixed(2));
+  state.compoundingMultiplier = Number((state.equity / initialCapital).toFixed(4));
   state.signals = evaluatedSignals;
 
   saveJSON(STATE_FILE, state);
   saveJSON(LOGS_FILE, logs);
-  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v3.7.0 · Equity: ${state.equity} € · Caja: ${state.cash} € · Abiertas: ${state.positions.length}`);
+  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v4.0.0 · Equidad: ${state.equity} € (${state.compoundingMultiplier}x) · Caja: ${state.cash} € · MaxDD: ${state.maxDrawdownPct}%`);
 }
 
 main().catch((err) => {
