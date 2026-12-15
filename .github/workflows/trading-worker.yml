@@ -1,4 +1,4 @@
-name: Trading-Islaritos Multi-Activo v3.7.0 (Alta Eficiencia)
+name: FERTRAIDING v4.0.0 (Interés Compuesto + Multi-Timeframe)
 
 on:
   schedule:
@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Ejecutar Motor Alta Eficiencia v3.7.0
+      - name: Ejecutar Motor Compuesto v4.0.0
         run: node worker/run.js
 
       - name: Persistir estado y logs en worker/data/
@@ -46,7 +46,7 @@ jobs:
           git config --local user.name "Trading-Islaritos Bot"
           git add worker/data/state.json worker/data/logs.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore(data): v3.7.0 high-efficiency state & logs update [skip ci]"
+            git commit -m "chore(data): v4.0.0 compounded MTF state & logs [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi
