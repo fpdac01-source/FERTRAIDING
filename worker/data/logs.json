@@ -1,5 +1,162 @@
 [
   {
+    "timestamp": "2026-12-15T18:15:46.125Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AMZN",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:46.071Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AMZN",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:46.070Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AMD",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.997Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AMD",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.997Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "TSLA",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.940Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "TSLA",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.940Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "MSFT",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.876Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "MSFT",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.876Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "AAPL",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.819Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "AAPL",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.819Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "NVDA",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.767Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "NVDA",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.767Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "QQQ",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.704Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "QQQ",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.703Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "SPY",
+    "message": "Velas obtenidas mediante respaldo Yahoo Finance",
+    "detail": {
+      "count": 50
+    }
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.601Z",
+    "version": "3.4.1",
+    "level": "WARN",
+    "symbol": "SPY",
+    "message": "TWELVE_DATA_API_KEY no definida; usando respaldo Yahoo Finance",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-15T18:15:45.596Z",
+    "version": "3.4.1",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Ciclo continuo 24/7 iniciado · Prueba realista con base 1000 €",
+    "detail": {
+      "version": "3.4.1",
+      "paperMode": true,
+      "hasTwelveData": false,
+      "hasAlpaca": false
+    }
+  },
+  {
     "timestamp": "2026-12-15T16:59:02.662Z",
     "version": "3.4.1",
     "level": "INFO",
