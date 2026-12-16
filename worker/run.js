@@ -37,11 +37,11 @@ const RULES = {
   activoRefugio: { def: 'BIL', type: 'symbol' },
   porcentajeInvertido: { def: 100, min: 0, max: 100 },
   periodoMedia: { def: 200, min: 20, max: 400, int: true },
-  diasConfirmacion: { def: 1, min: 1, max: 10, int: true },
+  diasConfirmacion: { def: 2, min: 1, max: 10, int: true },
   margenMediaPct: { def: 0, min: 0, max: 5 },
   stopLossPct: { def: 0, min: 0, max: 50 },
   trailingStopPct: { def: 0, min: 0, max: 50 },
-  maxCaidaCarteraPct: { def: 0, min: 0, max: 90 },
+  maxCaidaCarteraPct: { def: 25, min: 0, max: 90 },
   diasEsperaTrasStop: { def: 5, min: 0, max: 60, int: true }
 };
 

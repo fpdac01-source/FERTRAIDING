@@ -5,10 +5,10 @@
   "activoRefugio": "BIL",
   "porcentajeInvertido": 100,
   "periodoMedia": 200,
-  "diasConfirmacion": 1,
+  "diasConfirmacion": 2,
   "margenMediaPct": 0,
   "stopLossPct": 0,
   "trailingStopPct": 0,
-  "maxCaidaCarteraPct": 0,
+  "maxCaidaCarteraPct": 25,
   "diasEsperaTrasStop": 5
 }

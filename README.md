@@ -22,12 +22,17 @@ aplica en su siguiente ejecución. La app solo los muestra: nadie puede cambiarl
 | `activoRiesgo` / `activoRefugio` | Qué compra en tendencia / dónde se refugia | SPY / BIL |
 | `porcentajeInvertido` | % de la cartera en el activo de riesgo en tendencia | 100 |
 | `periodoMedia` | Días de la media móvil | 200 |
-| `diasConfirmacion` | Cierres seguidos necesarios para cambiar | 1 |
+| `diasConfirmacion` | Cierres seguidos necesarios para cambiar | 2 |
 | `margenMediaPct` | Banda alrededor de la media | 0 |
 | `stopLossPct` | Venta si cae X % desde la compra (0 = apagado) | 0 |
 | `trailingStopPct` | Venta si cae X % desde el máximo (0 = apagado) | 0 |
-| `maxCaidaCarteraPct` | Todo a refugio si la cartera cae X % desde su máximo (0 = apagado) | 0 |
+| `maxCaidaCarteraPct` | Todo a refugio si la cartera cae X % desde su máximo (0 = apagado) | 25 |
 | `diasEsperaTrasStop` | Días naturales en refugio tras un stop | 5 |
+
+Valores por defecto elegidos con `backtest/stops.js` (SPY 1995–2026): pedir **2 cierres seguidos** para cambiar
+mejora la rentabilidad y reduce la peor caída en las dos mitades del periodo; los stops ajustados (fijos, trailing o por
+volatilidad ATR) **empeoran** el resultado porque venden en caídas normales. El freno del 25 % es solo una red de seguridad
+para un hundimiento muy rápido (no habría saltado nunca en 30 años).
 
 El modo *paper* / real **no** está aquí a propósito: se controla con el secret `ALPACA_PAPER`.
 
