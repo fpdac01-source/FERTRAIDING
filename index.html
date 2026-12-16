@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FERTRAIDING v5.0.0 · SPY + media de 200 días</title>
+  <title>FERTRAIDING v5.1.0 · SPY + media de 200 días</title>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
@@ -170,15 +170,16 @@
   <header class="topbar">
     <div class="brand">
       <span class="live-dot"></span>
-      <h1>FERTRAIDING · v5.0.0 Interés Compuesto</h1>
-      <span class="badge green">MULTI-TF (1H + 15M)</span>
-      <span class="badge purple">TP Parcial + Trailing + Broker Sync</span>
+      <h1>FERTRAIDING · v5.1.0 Interés Compuesto</h1>
+      <span class="badge green">SPY + MEDIA 200D</span>
+      <span class="badge purple">Riesgo configurable + Alpaca paper</span>
     </div>
 
     <nav class="nav-tabs">
       <button class="tab-btn active" onclick="switchTab('live', this)">Gráfico &amp; Operativa</button>
       <button class="tab-btn" onclick="switchTab('closed', this)">Cerradas &amp; Métricas (<span id="tab-closed-count">0</span>)</button>
       <button class="tab-btn" onclick="switchTab('logs', this)">Log &amp; Reconciliación</button>
+      <button class="tab-btn" onclick="switchTab('config', this)">Riesgo &amp; Configuración</button>
     </nav>
 
     <div class="controls-right">
@@ -194,7 +195,7 @@
       <strong>BOLSA EE.UU. (Acciones):</strong> <span id="market-session-text">Calculando horario ET...</span>
     </div>
     <div>
-      <strong>MOTOR v5.0.0:</strong> 100% en <span class="pos">SPY</span> si su cierre diario está sobre la media de 200 días; si no, refugio en <span class="pos">BIL</span> · Reinvierte todo lo ganado
+      <strong>MOTOR v5.1.0:</strong> <span class="pos">SPY</span> si su cierre diario está sobre su media; si no, refugio en <span class="pos">BIL</span> · Stops y % invertido configurables en la pestaña Riesgo
     </div>
   </div>
 
@@ -350,11 +351,31 @@
     <div id="view-logs" class="hidden">
       <section class="panel">
         <div class="panel-header">
-          <div class="panel-title">Log del Motor v5.0.0 &amp; Reconciliación de Broker</div>
+          <div class="panel-title">Log del Motor v5.1.0 &amp; Reconciliación de Broker</div>
           <span class="badge" id="log-count-badge">0 entradas</span>
         </div>
         <div class="log-box" id="logs-container">
           <div class="empty-row">Cargando registros...</div>
+        </div>
+      </section>
+    </div>
+    <div id="view-config" class="hidden">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Parámetros de riesgo (config.json)</div>
+          <a class="btn-action" id="config-edit-link" href="https://github.com/fpdac01-source/FERTRAIDING/edit/main/config.json" target="_blank" rel="noopener">Editar en GitHub</a>
+        </div>
+        <div style="padding:14px 16px;font-size:0.8rem;color:#94a3b8;line-height:1.5;">
+          Esta página es pública y solo muestra los valores. Para cambiarlos, pulsa <strong>Editar en GitHub</strong>
+          (necesitas tu sesión de GitHub), cambia el número y guarda con <em>Commit changes</em>. El bot los aplica en su siguiente
+          ejecución (cada hora en horario de EE. UU.). Porcentajes como número: <code>8</code> = 8 %. <code>0</code> desactiva un stop.
+        </div>
+        <div id="config-status" style="padding:0 16px 12px;font-size:0.82rem;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parámetro</th><th>Valor actual</th><th>Qué hace</th><th>Rango</th></tr></thead>
+            <tbody id="config-tbody"><tr><td colspan="4" class="empty-row">Cargando configuración...</td></tr></tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -487,6 +508,40 @@
       if (pos.takeProfitPrice) priceLines.push(candleSeries.createPriceLine({ price: Number(pos.takeProfitPrice), color: '#10b981', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dotted, title: 'TP2 FINAL' }));
     }
 
+    let botConfig = null;
+    const CONFIG_HELP = [
+      ['botActivo', 'Interruptor general. false = vende todo y lo deja en el activo refugio.', 'true / false'],
+      ['activoRiesgo', 'Lo que compra cuando hay tendencia alcista.', 'símbolo, p. ej. SPY'],
+      ['activoRefugio', 'Dónde guarda el dinero cuando no hay tendencia (BIL = letras del Tesoro).', 'símbolo, p. ej. BIL'],
+      ['porcentajeInvertido', 'Qué parte de la cartera va al activo de riesgo en tendencia alcista; el resto queda en refugio. Menos % = menos riesgo y menos ganancia.', '0 – 100 %'],
+      ['periodoMedia', 'Días de la media móvil que decide la tendencia. Más días = menos cambios pero reacciona más tarde.', '20 – 400 días'],
+      ['diasConfirmacion', 'Cierres seguidos por encima/debajo de la media que hacen falta para cambiar. Evita entradas y salidas falsas.', '1 – 10 días'],
+      ['margenMediaPct', 'Banda alrededor de la media: hay que superarla por este % para cambiar. Evita idas y vueltas cerca de la media.', '0 – 5 %'],
+      ['stopLossPct', 'Si el activo de riesgo cae este % desde el precio de compra, vende y pasa a refugio.', '0 (apagado) – 50 %'],
+      ['trailingStopPct', 'Si cae este % desde el máximo alcanzado tras comprar, vende y pasa a refugio.', '0 (apagado) – 50 %'],
+      ['maxCaidaCarteraPct', 'Si la cartera cae este % desde su máximo, pasa todo a refugio (freno de emergencia).', '0 (apagado) – 90 %'],
+      ['diasEsperaTrasStop', 'Días naturales que espera en refugio después de un stop antes de volver a seguir la media.', '0 – 60 días']
+    ];
+    function renderConfig() {
+      const tb = document.getElementById('config-tbody');
+      if (!tb) return;
+      const applied = botState?.config || {};
+      const fileCfg = botConfig || {};
+      tb.innerHTML = CONFIG_HELP.map(([k, help, range]) => {
+        const v = fileCfg[k] ?? applied[k];
+        const pending = applied[k] !== undefined && fileCfg[k] !== undefined && JSON.stringify(applied[k]) !== JSON.stringify(fileCfg[k]);
+        const isPct = /Pct$|porcentaje/.test(k);
+        const shown = v === undefined ? '--' : (typeof v === 'number' && isPct ? (v === 0 && k !== 'porcentajeInvertido' ? 'apagado' : v + ' %') : String(v));
+        return `<tr><td><strong>${k}</strong></td><td>${shown}${pending ? ' <span class="badge amber">se aplica en la próxima ejecución</span>' : ''}</td><td class="text-col">${help}</td><td>${range}</td></tr>`;
+      }).join('');
+      const st = botState || {};
+      const parts = [];
+      if (st.cooldownUntil && st.lastStop) parts.push(`<span class="badge amber">En espera tras ${st.lastStop.reason} hasta el ${st.cooldownUntil}</span>`);
+      if (st.currentDrawdownPct != null) parts.push(`Caída actual desde el máximo: <strong>${Number(st.currentDrawdownPct).toFixed(2)} %</strong>`);
+      if (st.maxDrawdownPct != null) parts.push(`Peor caída registrada: <strong>${Number(st.maxDrawdownPct).toFixed(2)} %</strong>`);
+      document.getElementById('config-status').innerHTML = parts.join(' · ');
+    }
+
     async function loadBotFiles() {
       const ts = Date.now();
       try {
@@ -495,6 +550,7 @@
           fetch(`./worker/data/logs.json?t=${ts}`, { cache: 'no-store' })
         ]);
         if (stRes.ok) botState = await stRes.json();
+        try { const cRes = await fetch(`./config.json?t=${ts}`, { cache: 'no-store' }); if (cRes.ok) botConfig = await cRes.json(); } catch {}
         if (lgRes.ok) botLogs = await lgRes.json();
       } catch {}
     }
@@ -516,6 +572,7 @@
     }
 
     function renderPortfolioAndTables() {
+      renderConfig();
       const state = botState || {
         initialCapital: 1000, cash: 1000, equity: 1000, realizedPnl: 0,
         compoundingMultiplier: 1, maxDrawdownPct: 0, positions: [], closedTrades: [], signals: [], quotes: {}
@@ -715,6 +772,7 @@
       document.getElementById('view-live').classList.toggle('hidden', tab !== 'live');
       document.getElementById('view-closed').classList.toggle('hidden', tab !== 'closed');
       document.getElementById('view-logs').classList.toggle('hidden', tab !== 'logs');
+      document.getElementById('view-config').classList.toggle('hidden', tab !== 'config');
     }
     async function refreshAllData() { await loadBotFiles(); await updateChartAndLiveTick(); renderPortfolioAndTables(); }
     async function clearAppCache() {

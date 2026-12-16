@@ -1,0 +1,1025 @@
+{
+  "generatedAt": "2026-12-16T21:17:01.342Z",
+  "periods": {
+    "total": [
+      "1995-01-01",
+      "9999"
+    ],
+    "1995-2010": [
+      "1995-01-01",
+      "2011-01-01"
+    ],
+    "2011-2026": [
+      "2011-01-01",
+      "9999"
+    ],
+    "2017-2026": [
+      "2017-10-05",
+      "9999"
+    ]
+  },
+  "rows": [
+    {
+      "variante": "Comprar y mantener SPY",
+      "anual": 10.81,
+      "caida": 55.2,
+      "ops": 1,
+      "stops": 0,
+      "a95_10": 8.39,
+      "c95_10": 55.2,
+      "a11_26": 13.23,
+      "c11_26": 33.7,
+      "a17_26": 13.33,
+      "c17_26": 33.7
+    },
+    {
+      "variante": "Sin stop (actual)",
+      "anual": 8.66,
+      "caida": 24.4,
+      "ops": 204,
+      "stops": 0,
+      "a95_10": 8.02,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Stop fijo 5 %",
+      "anual": 8.49,
+      "caida": 24.4,
+      "ops": 206,
+      "stops": 1,
+      "a95_10": 7.68,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Stop fijo 8 %",
+      "anual": 8.66,
+      "caida": 24.4,
+      "ops": 204,
+      "stops": 0,
+      "a95_10": 8.02,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Stop fijo 12 %",
+      "anual": 8.66,
+      "caida": 24.4,
+      "ops": 204,
+      "stops": 0,
+      "a95_10": 8.02,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Trailing 5 %",
+      "anual": 6.92,
+      "caida": 27.8,
+      "ops": 292,
+      "stops": 75,
+      "a95_10": 6.24,
+      "c95_10": 27.8,
+      "a11_26": 7.52,
+      "c11_26": 16.9,
+      "a17_26": 7.25,
+      "c17_26": 16.9
+    },
+    {
+      "variante": "Trailing 8 %",
+      "anual": 7.58,
+      "caida": 29.1,
+      "ops": 226,
+      "stops": 20,
+      "a95_10": 6.81,
+      "c95_10": 29.1,
+      "a11_26": 8.27,
+      "c11_26": 19.5,
+      "a17_26": 7.91,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Trailing 12 %",
+      "anual": 8.17,
+      "caida": 29.1,
+      "ops": 204,
+      "stops": 5,
+      "a95_10": 6.49,
+      "c95_10": 29.1,
+      "a11_26": 9.79,
+      "c11_26": 17.8,
+      "a17_26": 10.35,
+      "c17_26": 17.8
+    },
+    {
+      "variante": "Trailing ATR x2",
+      "anual": 1.97,
+      "caida": 35.7,
+      "ops": 706,
+      "stops": 304,
+      "a95_10": 1.27,
+      "c95_10": 33.3,
+      "a11_26": 2.6,
+      "c11_26": 20.4,
+      "a17_26": 3.88,
+      "c17_26": 15.6
+    },
+    {
+      "variante": "Trailing ATR x3",
+      "anual": 4.63,
+      "caida": 30.4,
+      "ops": 448,
+      "stops": 161,
+      "a95_10": 4.4,
+      "c95_10": 30.4,
+      "a11_26": 4.76,
+      "c11_26": 23.2,
+      "a17_26": 6.66,
+      "c17_26": 15.1
+    },
+    {
+      "variante": "Trailing ATR x4",
+      "anual": 6.78,
+      "caida": 31,
+      "ops": 326,
+      "stops": 85,
+      "a95_10": 5.38,
+      "c95_10": 31,
+      "a11_26": 8.11,
+      "c11_26": 14.7,
+      "a17_26": 9.17,
+      "c17_26": 14.7
+    },
+    {
+      "variante": "Trailing ATR x5",
+      "anual": 7.41,
+      "caida": 26.7,
+      "ops": 256,
+      "stops": 43,
+      "a95_10": 6.79,
+      "c95_10": 26.7,
+      "a11_26": 7.95,
+      "c11_26": 17.2,
+      "a17_26": 8.91,
+      "c17_26": 15.8
+    },
+    {
+      "variante": "Freno cartera 10 %",
+      "anual": 7.48,
+      "caida": 28.6,
+      "ops": 214,
+      "stops": 23,
+      "a95_10": 6.45,
+      "c95_10": 28.6,
+      "a11_26": 8.44,
+      "c11_26": 24.4,
+      "a17_26": 8.32,
+      "c17_26": 24.4
+    },
+    {
+      "variante": "Freno cartera 15 %",
+      "anual": 9.06,
+      "caida": 22.3,
+      "ops": 198,
+      "stops": 6,
+      "a95_10": 8.34,
+      "c95_10": 22.3,
+      "a11_26": 9.71,
+      "c11_26": 15.7,
+      "a17_26": 10.31,
+      "c17_26": 15.5
+    },
+    {
+      "variante": "Freno cartera 20 %",
+      "anual": 8.45,
+      "caida": 24.3,
+      "ops": 206,
+      "stops": 4,
+      "a95_10": 8.01,
+      "c95_10": 23.9,
+      "a11_26": 8.8,
+      "c11_26": 24.3,
+      "a17_26": 8.62,
+      "c17_26": 24.3
+    },
+    {
+      "variante": "Freno cartera 25 %",
+      "anual": 8.66,
+      "caida": 24.4,
+      "ops": 204,
+      "stops": 0,
+      "a95_10": 8.02,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Freno cartera 30 %",
+      "anual": 8.66,
+      "caida": 24.4,
+      "ops": 204,
+      "stops": 0,
+      "a95_10": 8.02,
+      "c95_10": 24.4,
+      "a11_26": 9.22,
+      "c11_26": 19.5,
+      "a17_26": 9.35,
+      "c17_26": 19.5
+    },
+    {
+      "variante": "Confirmación 2 días",
+      "anual": 10.06,
+      "caida": 19.9,
+      "ops": 112,
+      "stops": 0,
+      "a95_10": 10.76,
+      "c95_10": 19.9,
+      "a11_26": 9.28,
+      "c11_26": 17.9,
+      "a17_26": 10,
+      "c17_26": 17.9
+    },
+    {
+      "variante": "Confirmación 3 días",
+      "anual": 9.84,
+      "caida": 20,
+      "ops": 80,
+      "stops": 0,
+      "a95_10": 9.8,
+      "c95_10": 20,
+      "a11_26": 9.78,
+      "c11_26": 18.9,
+      "a17_26": 10.26,
+      "c17_26": 18.9
+    },
+    {
+      "variante": "Margen 1 %",
+      "anual": 9.36,
+      "caida": 25.2,
+      "ops": 94,
+      "stops": 0,
+      "a95_10": 10.27,
+      "c95_10": 19.3,
+      "a11_26": 8.37,
+      "c11_26": 25.2,
+      "a17_26": 8.13,
+      "c17_26": 25.2
+    },
+    {
+      "variante": "Margen 2 %",
+      "anual": 10.34,
+      "caida": 22,
+      "ops": 48,
+      "stops": 0,
+      "a95_10": 10.85,
+      "c95_10": 18.3,
+      "a11_26": 9.75,
+      "c11_26": 22,
+      "a17_26": 9.94,
+      "c17_26": 22
+    },
+    {
+      "variante": "Margen 1 % + confirm. 2",
+      "anual": 9.99,
+      "caida": 19.6,
+      "ops": 72,
+      "stops": 0,
+      "a95_10": 10.02,
+      "c95_10": 19.6,
+      "a11_26": 9.87,
+      "c11_26": 19,
+      "a17_26": 10.12,
+      "c17_26": 19
+    }
+  ],
+  "full": {
+    "Sin stop (actual)": {
+      "total": {
+        "anual": 8.66,
+        "peorCaida": 24.4,
+        "operaciones": 204,
+        "stopsSaltados": 0,
+        "final": 14167,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 8.02,
+        "peorCaida": 24.4,
+        "operaciones": 123,
+        "stopsSaltados": 0,
+        "final": 3433,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Stop fijo 5 %": {
+      "total": {
+        "anual": 8.49,
+        "peorCaida": 24.4,
+        "operaciones": 206,
+        "stopsSaltados": 1,
+        "final": 13473,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 7.68,
+        "peorCaida": 24.4,
+        "operaciones": 125,
+        "stopsSaltados": 1,
+        "final": 3265,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Stop fijo 8 %": {
+      "total": {
+        "anual": 8.66,
+        "peorCaida": 24.4,
+        "operaciones": 204,
+        "stopsSaltados": 0,
+        "final": 14167,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 8.02,
+        "peorCaida": 24.4,
+        "operaciones": 123,
+        "stopsSaltados": 0,
+        "final": 3433,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Stop fijo 12 %": {
+      "total": {
+        "anual": 8.66,
+        "peorCaida": 24.4,
+        "operaciones": 204,
+        "stopsSaltados": 0,
+        "final": 14167,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 8.02,
+        "peorCaida": 24.4,
+        "operaciones": 123,
+        "stopsSaltados": 0,
+        "final": 3433,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Trailing 5 %": {
+      "total": {
+        "anual": 6.92,
+        "peorCaida": 27.8,
+        "operaciones": 292,
+        "stopsSaltados": 75,
+        "final": 8455,
+        "pctTiempoInvertido": 72
+      },
+      "1995-2010": {
+        "anual": 6.24,
+        "peorCaida": 27.8,
+        "operaciones": 165,
+        "stopsSaltados": 40,
+        "final": 2631,
+        "pctTiempoInvertido": 65
+      },
+      "2011-2026": {
+        "anual": 7.52,
+        "peorCaida": 16.9,
+        "operaciones": 128,
+        "stopsSaltados": 35,
+        "final": 3172,
+        "pctTiempoInvertido": 79
+      },
+      "2017-2026": {
+        "anual": 7.25,
+        "peorCaida": 16.9,
+        "operaciones": 88,
+        "stopsSaltados": 25,
+        "final": 1900,
+        "pctTiempoInvertido": 75
+      }
+    },
+    "Trailing 8 %": {
+      "total": {
+        "anual": 7.58,
+        "peorCaida": 29.1,
+        "operaciones": 226,
+        "stopsSaltados": 20,
+        "final": 10301,
+        "pctTiempoInvertido": 76
+      },
+      "1995-2010": {
+        "anual": 6.81,
+        "peorCaida": 29.1,
+        "operaciones": 137,
+        "stopsSaltados": 8,
+        "final": 2868,
+        "pctTiempoInvertido": 69
+      },
+      "2011-2026": {
+        "anual": 8.27,
+        "peorCaida": 19.5,
+        "operaciones": 90,
+        "stopsSaltados": 12,
+        "final": 3546,
+        "pctTiempoInvertido": 83
+      },
+      "2017-2026": {
+        "anual": 7.91,
+        "peorCaida": 19.5,
+        "operaciones": 60,
+        "stopsSaltados": 11,
+        "final": 2010,
+        "pctTiempoInvertido": 80
+      }
+    },
+    "Trailing 12 %": {
+      "total": {
+        "anual": 8.17,
+        "peorCaida": 29.1,
+        "operaciones": 204,
+        "stopsSaltados": 5,
+        "final": 12254,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 6.49,
+        "peorCaida": 29.1,
+        "operaciones": 127,
+        "stopsSaltados": 4,
+        "final": 2732,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 9.79,
+        "peorCaida": 17.8,
+        "operaciones": 78,
+        "stopsSaltados": 1,
+        "final": 4427,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 10.35,
+        "peorCaida": 17.8,
+        "operaciones": 50,
+        "stopsSaltados": 1,
+        "final": 2468,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Trailing ATR x2": {
+      "total": {
+        "anual": 1.97,
+        "peorCaida": 35.7,
+        "operaciones": 706,
+        "stopsSaltados": 304,
+        "final": 1866,
+        "pctTiempoInvertido": 53
+      },
+      "1995-2010": {
+        "anual": 1.27,
+        "peorCaida": 33.3,
+        "operaciones": 335,
+        "stopsSaltados": 135,
+        "final": 1225,
+        "pctTiempoInvertido": 49
+      },
+      "2011-2026": {
+        "anual": 2.6,
+        "peorCaida": 20.4,
+        "operaciones": 372,
+        "stopsSaltados": 169,
+        "final": 1504,
+        "pctTiempoInvertido": 57
+      },
+      "2017-2026": {
+        "anual": 3.88,
+        "peorCaida": 15.6,
+        "operaciones": 212,
+        "stopsSaltados": 96,
+        "final": 1418,
+        "pctTiempoInvertido": 55
+      }
+    },
+    "Trailing ATR x3": {
+      "total": {
+        "anual": 4.63,
+        "peorCaida": 30.4,
+        "operaciones": 448,
+        "stopsSaltados": 161,
+        "final": 4234,
+        "pctTiempoInvertido": 65
+      },
+      "1995-2010": {
+        "anual": 4.4,
+        "peorCaida": 30.4,
+        "operaciones": 215,
+        "stopsSaltados": 68,
+        "final": 1992,
+        "pctTiempoInvertido": 60
+      },
+      "2011-2026": {
+        "anual": 4.76,
+        "peorCaida": 23.2,
+        "operaciones": 234,
+        "stopsSaltados": 93,
+        "final": 2098,
+        "pctTiempoInvertido": 70
+      },
+      "2017-2026": {
+        "anual": 6.66,
+        "peorCaida": 15.1,
+        "operaciones": 134,
+        "stopsSaltados": 50,
+        "final": 1807,
+        "pctTiempoInvertido": 68
+      }
+    },
+    "Trailing ATR x4": {
+      "total": {
+        "anual": 6.78,
+        "peorCaida": 31,
+        "operaciones": 326,
+        "stopsSaltados": 85,
+        "final": 8113,
+        "pctTiempoInvertido": 71
+      },
+      "1995-2010": {
+        "anual": 5.38,
+        "peorCaida": 31,
+        "operaciones": 167,
+        "stopsSaltados": 36,
+        "final": 2313,
+        "pctTiempoInvertido": 65
+      },
+      "2011-2026": {
+        "anual": 8.11,
+        "peorCaida": 14.7,
+        "operaciones": 160,
+        "stopsSaltados": 49,
+        "final": 3462,
+        "pctTiempoInvertido": 77
+      },
+      "2017-2026": {
+        "anual": 9.17,
+        "peorCaida": 14.7,
+        "operaciones": 98,
+        "stopsSaltados": 28,
+        "final": 2237,
+        "pctTiempoInvertido": 74
+      }
+    },
+    "Trailing ATR x5": {
+      "total": {
+        "anual": 7.41,
+        "peorCaida": 26.7,
+        "operaciones": 256,
+        "stopsSaltados": 43,
+        "final": 9798,
+        "pctTiempoInvertido": 74
+      },
+      "1995-2010": {
+        "anual": 6.79,
+        "peorCaida": 26.7,
+        "operaciones": 145,
+        "stopsSaltados": 14,
+        "final": 2859,
+        "pctTiempoInvertido": 68
+      },
+      "2011-2026": {
+        "anual": 7.95,
+        "peorCaida": 17.2,
+        "operaciones": 112,
+        "stopsSaltados": 29,
+        "final": 3383,
+        "pctTiempoInvertido": 80
+      },
+      "2017-2026": {
+        "anual": 8.91,
+        "peorCaida": 15.8,
+        "operaciones": 72,
+        "stopsSaltados": 19,
+        "final": 2188,
+        "pctTiempoInvertido": 77
+      }
+    },
+    "Freno cartera 10 %": {
+      "total": {
+        "anual": 7.48,
+        "peorCaida": 28.6,
+        "operaciones": 214,
+        "stopsSaltados": 23,
+        "final": 10004,
+        "pctTiempoInvertido": 76
+      },
+      "1995-2010": {
+        "anual": 6.45,
+        "peorCaida": 28.6,
+        "operaciones": 129,
+        "stopsSaltados": 13,
+        "final": 2719,
+        "pctTiempoInvertido": 69
+      },
+      "2011-2026": {
+        "anual": 8.44,
+        "peorCaida": 24.4,
+        "operaciones": 86,
+        "stopsSaltados": 10,
+        "final": 3632,
+        "pctTiempoInvertido": 83
+      },
+      "2017-2026": {
+        "anual": 8.32,
+        "peorCaida": 24.4,
+        "operaciones": 58,
+        "stopsSaltados": 7,
+        "final": 2081,
+        "pctTiempoInvertido": 80
+      }
+    },
+    "Freno cartera 15 %": {
+      "total": {
+        "anual": 9.06,
+        "peorCaida": 22.3,
+        "operaciones": 198,
+        "stopsSaltados": 6,
+        "final": 15944,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 8.34,
+        "peorCaida": 22.3,
+        "operaciones": 121,
+        "stopsSaltados": 3,
+        "final": 3599,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 9.71,
+        "peorCaida": 15.7,
+        "operaciones": 78,
+        "stopsSaltados": 3,
+        "final": 4373,
+        "pctTiempoInvertido": 84
+      },
+      "2017-2026": {
+        "anual": 10.31,
+        "peorCaida": 15.5,
+        "operaciones": 50,
+        "stopsSaltados": 2,
+        "final": 2460,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Freno cartera 20 %": {
+      "total": {
+        "anual": 8.45,
+        "peorCaida": 24.3,
+        "operaciones": 206,
+        "stopsSaltados": 4,
+        "final": 13306,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 8.01,
+        "peorCaida": 23.9,
+        "operaciones": 123,
+        "stopsSaltados": 3,
+        "final": 3428,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 8.8,
+        "peorCaida": 24.3,
+        "operaciones": 84,
+        "stopsSaltados": 1,
+        "final": 3832,
+        "pctTiempoInvertido": 84
+      },
+      "2017-2026": {
+        "anual": 8.62,
+        "peorCaida": 24.3,
+        "operaciones": 56,
+        "stopsSaltados": 1,
+        "final": 2136,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Freno cartera 25 %": {
+      "total": {
+        "anual": 8.66,
+        "peorCaida": 24.4,
+        "operaciones": 204,
+        "stopsSaltados": 0,
+        "final": 14167,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 8.02,
+        "peorCaida": 24.4,
+        "operaciones": 123,
+        "stopsSaltados": 0,
+        "final": 3433,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Freno cartera 30 %": {
+      "total": {
+        "anual": 8.66,
+        "peorCaida": 24.4,
+        "operaciones": 204,
+        "stopsSaltados": 0,
+        "final": 14167,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 8.02,
+        "peorCaida": 24.4,
+        "operaciones": 123,
+        "stopsSaltados": 0,
+        "final": 3433,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.22,
+        "peorCaida": 19.5,
+        "operaciones": 82,
+        "stopsSaltados": 0,
+        "final": 4073,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.35,
+        "peorCaida": 19.5,
+        "operaciones": 54,
+        "stopsSaltados": 0,
+        "final": 2271,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Confirmación 2 días": {
+      "total": {
+        "anual": 10.06,
+        "peorCaida": 19.9,
+        "operaciones": 112,
+        "stopsSaltados": 0,
+        "final": 21318,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 10.76,
+        "peorCaida": 19.9,
+        "operaciones": 57,
+        "stopsSaltados": 0,
+        "final": 5124,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.28,
+        "peorCaida": 17.9,
+        "operaciones": 56,
+        "stopsSaltados": 0,
+        "final": 4107,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 10,
+        "peorCaida": 17.9,
+        "operaciones": 38,
+        "stopsSaltados": 0,
+        "final": 2397,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Confirmación 3 días": {
+      "total": {
+        "anual": 9.84,
+        "peorCaida": 20,
+        "operaciones": 80,
+        "stopsSaltados": 0,
+        "final": 19976,
+        "pctTiempoInvertido": 78
+      },
+      "1995-2010": {
+        "anual": 9.8,
+        "peorCaida": 20,
+        "operaciones": 41,
+        "stopsSaltados": 0,
+        "final": 4459,
+        "pctTiempoInvertido": 71
+      },
+      "2011-2026": {
+        "anual": 9.78,
+        "peorCaida": 18.9,
+        "operaciones": 40,
+        "stopsSaltados": 0,
+        "final": 4422,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 10.26,
+        "peorCaida": 18.9,
+        "operaciones": 26,
+        "stopsSaltados": 0,
+        "final": 2449,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Margen 1 %": {
+      "total": {
+        "anual": 9.36,
+        "peorCaida": 25.2,
+        "operaciones": 94,
+        "stopsSaltados": 0,
+        "final": 17389,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 10.27,
+        "peorCaida": 19.3,
+        "operaciones": 43,
+        "stopsSaltados": 0,
+        "final": 4772,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 8.37,
+        "peorCaida": 25.2,
+        "operaciones": 52,
+        "stopsSaltados": 0,
+        "final": 3597,
+        "pctTiempoInvertido": 84
+      },
+      "2017-2026": {
+        "anual": 8.13,
+        "peorCaida": 25.2,
+        "operaciones": 32,
+        "stopsSaltados": 0,
+        "final": 2048,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Margen 2 %": {
+      "total": {
+        "anual": 10.34,
+        "peorCaida": 22,
+        "operaciones": 48,
+        "stopsSaltados": 0,
+        "final": 23142,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 10.85,
+        "peorCaida": 18.3,
+        "operaciones": 23,
+        "stopsSaltados": 0,
+        "final": 5195,
+        "pctTiempoInvertido": 69
+      },
+      "2011-2026": {
+        "anual": 9.75,
+        "peorCaida": 22,
+        "operaciones": 26,
+        "stopsSaltados": 0,
+        "final": 4397,
+        "pctTiempoInvertido": 85
+      },
+      "2017-2026": {
+        "anual": 9.94,
+        "peorCaida": 22,
+        "operaciones": 20,
+        "stopsSaltados": 0,
+        "final": 2385,
+        "pctTiempoInvertido": 82
+      }
+    },
+    "Margen 1 % + confirm. 2": {
+      "total": {
+        "anual": 9.99,
+        "peorCaida": 19.6,
+        "operaciones": 72,
+        "stopsSaltados": 0,
+        "final": 20907,
+        "pctTiempoInvertido": 77
+      },
+      "1995-2010": {
+        "anual": 10.02,
+        "peorCaida": 19.6,
+        "operaciones": 37,
+        "stopsSaltados": 0,
+        "final": 4608,
+        "pctTiempoInvertido": 70
+      },
+      "2011-2026": {
+        "anual": 9.87,
+        "peorCaida": 19,
+        "operaciones": 36,
+        "stopsSaltados": 0,
+        "final": 4479,
+        "pctTiempoInvertido": 84
+      },
+      "2017-2026": {
+        "anual": 10.12,
+        "peorCaida": 19,
+        "operaciones": 24,
+        "stopsSaltados": 0,
+        "final": 2422,
+        "pctTiempoInvertido": 82
+      }
+    }
+  }
+}

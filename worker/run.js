@@ -1,5 +1,5 @@
 /**
- * FERTRAIDING v5.0.0 - SPY con filtro de tendencia (media de 200 días)
+ * FERTRAIDING v5.1.0 - SPY con filtro de tendencia (media de 200 días) y riesgo configurable en config.json
  *
  * Regla (la misma que backtest/rotation.js):
  *   - Si el último CIERRE diario de SPY está por encima de su media de 200 días → 100 % en SPY.
@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = '5.0.0';
+const VERSION = '5.1.0';
 const DATA_DIR = path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const LOGS_FILE = path.join(DATA_DIR, 'logs.json');
@@ -26,11 +26,52 @@ const CONFIG = {
   alpacaPaper: (process.env.ALPACA_PAPER || 'true').toLowerCase() === 'true',
   forceRun: (process.env.ALLOW_AFTER_HOURS_EXEC || 'false').toLowerCase() === 'true',
   initialCapital: 1000,
-  smaPeriod: 200,
-  slippagePct: 0.0005,
-  riskSymbol: 'SPY',
-  safeSymbol: 'BIL'
+  slippagePct: 0.0005
 };
+
+// ---------- Parámetros de riesgo editables (config.json en la raíz del repo) ----------
+const USER_CONFIG_FILE = path.join(__dirname, '..', 'config.json');
+const RULES = {
+  botActivo: { def: true, type: 'bool' },
+  activoRiesgo: { def: 'SPY', type: 'symbol' },
+  activoRefugio: { def: 'BIL', type: 'symbol' },
+  porcentajeInvertido: { def: 100, min: 0, max: 100 },
+  periodoMedia: { def: 200, min: 20, max: 400, int: true },
+  diasConfirmacion: { def: 2, min: 1, max: 10, int: true },
+  margenMediaPct: { def: 0, min: 0, max: 5 },
+  stopLossPct: { def: 0, min: 0, max: 50 },
+  trailingStopPct: { def: 0, min: 0, max: 50 },
+  maxCaidaCarteraPct: { def: 25, min: 0, max: 90 },
+  diasEsperaTrasStop: { def: 5, min: 0, max: 60, int: true }
+};
+
+function loadUserConfig(logs) {
+  const raw = loadJSON(USER_CONFIG_FILE, null);
+  if (!raw) addLog(logs, 'WARN', 'CONFIG', 'No se pudo leer config.json; se usan los valores por defecto');
+  const cfg = {};
+  for (const [k, r] of Object.entries(RULES)) {
+    const v = raw?.[k];
+    let ok = false;
+    if (v !== undefined) {
+      if (r.type === 'bool') ok = typeof v === 'boolean';
+      else if (r.type === 'symbol') ok = typeof v === 'string' && /^[A-Z.]{1,6}$/.test(v);
+      else ok = typeof v === 'number' && Number.isFinite(v) && v >= r.min && v <= r.max && (!r.int || Number.isInteger(v));
+    }
+    cfg[k] = ok ? v : r.def;
+    if (v !== undefined && !ok) addLog(logs, 'WARN', 'CONFIG', `Valor no válido en ${k} (${JSON.stringify(v)}); se usa ${JSON.stringify(r.def)}`);
+  }
+  if (cfg.activoRiesgo === cfg.activoRefugio) {
+    addLog(logs, 'WARN', 'CONFIG', 'activoRiesgo y activoRefugio son iguales; se usan SPY y BIL');
+    cfg.activoRiesgo = 'SPY'; cfg.activoRefugio = 'BIL';
+  }
+  return cfg;
+}
+
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
 
 const ALPACA_BASE_URL = CONFIG.alpacaPaper ? 'https://paper-api.alpaca.markets' : 'https://api.alpaca.markets';
 
@@ -124,11 +165,13 @@ async function main() {
   const logs = loadJSON(LOGS_FILE, []);
   const market = getUSMarketStatus();
   const nowIso = new Date().toISOString();
+  const cfg = loadUserConfig(logs);
+  const RISK = cfg.activoRiesgo, SAFE = cfg.activoRefugio;
 
-  // Migración desde v4.x: si la cartera anterior no tiene posiciones, se parte de su caja.
+  // Migración desde v4.x
   const migrating = !String(prev.version || '').startsWith('5.');
-  const legacyOpen = Array.isArray(prev.positions) ? prev.positions.filter(p => ![CONFIG.riskSymbol, CONFIG.safeSymbol].includes(p.symbol)) : [];
-  if (migrating && legacyOpen.length) {
+  const legacyOpen = migrating && Array.isArray(prev.positions) ? prev.positions : [];
+  if (legacyOpen.length) {
     addLog(logs, 'ERROR', 'SYSTEM', 'Hay posiciones de la versión anterior abiertas; ciérralas antes de pasar a v5 (no se toca nada).');
     saveJSON(LOGS_FILE, logs);
     return;
@@ -136,10 +179,11 @@ async function main() {
 
   const state = {
     version: VERSION,
-    strategy: 'SPY_SMA200',
+    strategy: 'TENDENCIA_MEDIA',
     lastRun: nowIso,
     updatedAt: nowIso,
     marketStatus: market,
+    config: cfg,
     initialCapital: Number(prev.initialCapital ?? CONFIG.initialCapital),
     cash: Number(prev.cash ?? CONFIG.initialCapital),
     equity: Number(prev.equity ?? CONFIG.initialCapital),
@@ -150,95 +194,158 @@ async function main() {
     brokerReconciled: false,
     lastDecisionDate: migrating ? null : (prev.lastDecisionDate ?? null),
     regime: prev.regime ?? null,
+    cooldownUntil: prev.cooldownUntil ?? null,
+    lastStop: prev.lastStop ?? null,
     positions: migrating ? [] : (Array.isArray(prev.positions) ? prev.positions : []),
     closedTrades: Array.isArray(prev.closedTrades) ? prev.closedTrades : [],
     signals: [],
     quotes: {}
   };
-  if (migrating) addLog(logs, 'INFO', 'SYSTEM', `Migración a v${VERSION}: nueva estrategia SPY + filtro media 200 días (cartera ${state.cash.toFixed(2)})`);
+  if (migrating) addLog(logs, 'INFO', 'SYSTEM', `Migración a v${VERSION} (cartera ${state.cash.toFixed(2)})`);
 
-  // 1) Datos y señal
-  let spy, bil;
+  // 1) Datos
+  let risk, safe;
   try {
-    [spy, bil] = await Promise.all([
-      fetchDailyCloses(CONFIG.riskSymbol, market.etDate),
-      fetchDailyCloses(CONFIG.safeSymbol, market.etDate)
-    ]);
+    [risk, safe] = await Promise.all([fetchDailyCloses(RISK, market.etDate), fetchDailyCloses(SAFE, market.etDate)]);
   } catch (err) {
     addLog(logs, 'ERROR', 'SYSTEM', 'Sin datos de mercado; no se opera en este ciclo', { error: err.message });
     saveJSON(STATE_FILE, { ...prev, lastRun: nowIso, marketStatus: market });
     saveJSON(LOGS_FILE, logs);
     return;
   }
-  if (spy.closed.length < CONFIG.smaPeriod) {
-    addLog(logs, 'ERROR', CONFIG.riskSymbol, `Solo ${spy.closed.length} cierres diarios; hacen falta ${CONFIG.smaPeriod}`);
+  const N = cfg.periodoMedia;
+  if (risk.closed.length < N + cfg.diasConfirmacion) {
+    addLog(logs, 'ERROR', RISK, `Solo ${risk.closed.length} cierres diarios; hacen falta ${N + cfg.diasConfirmacion}`);
     saveJSON(LOGS_FILE, logs);
     return;
   }
-  const last200 = spy.closed.slice(-CONFIG.smaPeriod).map(b => b.close);
-  const sma200 = last200.reduce((a, b) => a + b, 0) / CONFIG.smaPeriod;
-  const lastClose = spy.closed[spy.closed.length - 1].close;
-  const bullish = lastClose > sma200;
-  const target = bullish ? CONFIG.riskSymbol : CONFIG.safeSymbol;
-  const distPct = (lastClose / sma200 - 1) * 100;
-
-  const prices = { [CONFIG.riskSymbol]: spy.livePrice, [CONFIG.safeSymbol]: bil.livePrice };
-  for (const [sym, d] of [[CONFIG.riskSymbol, spy], [CONFIG.safeSymbol, bil]]) {
+  const closes = risk.closed.map(b => b.close);
+  const smaAt = (end) => closes.slice(end - N, end).reduce((a, b) => a + b, 0) / N; // media de los N cierres hasta end (excl.)
+  const sma = smaAt(closes.length);
+  const lastClose = closes[closes.length - 1];
+  const band = cfg.margenMediaPct / 100;
+  // Señal con confirmación: los últimos K cierres por encima (o por debajo) de la media ± margen
+  let aboveAll = true, belowAll = true;
+  for (let k = 0; k < cfg.diasConfirmacion; k++) {
+    const end = closes.length - k;
+    const m = smaAt(end), c = closes[end - 1];
+    if (!(c > m * (1 + band))) aboveAll = false;
+    if (!(c < m * (1 - band))) belowAll = false;
+  }
+  const prevRegime = state.regime;
+  let regime = aboveAll ? 'RIESGO' : belowAll ? 'REFUGIO' : (prevRegime || (lastClose > sma ? 'RIESGO' : 'REFUGIO'));
+  const distPct = (lastClose / sma - 1) * 100;
+  const prices = { [RISK]: risk.livePrice, [SAFE]: safe.livePrice };
+  for (const [sym, d] of [[RISK, risk], [SAFE, safe]]) {
     state.quotes[sym] = {
       price: Number(d.livePrice.toFixed(2)),
       changePct: d.prevClose ? Number(((d.livePrice / d.prevClose - 1) * 100).toFixed(2)) : 0,
       assetClass: 'STOCK', source: 'YAHOO_FINANCE', updatedAt: nowIso
     };
   }
-  const reason = `Cierre ${lastClose.toFixed(2)} ${bullish ? '>' : '<'} media 200d ${sma200.toFixed(2)} (${distPct >= 0 ? '+' : ''}${distPct.toFixed(2)}%)`;
+
+  // 2) Valorar la cartera y actualizar máximos
+  const valueNow = () => state.cash + state.positions.reduce((a, p) => a + p.qty * (prices[p.symbol] ?? p.entryPrice), 0);
+  for (const p of state.positions) p.highWaterMark = Math.max(Number(p.highWaterMark || p.entryPrice), prices[p.symbol] ?? 0);
+  const eqNow = valueNow();
+  state.peakEquity = Math.max(state.peakEquity, eqNow);
+  const ddNowPct = state.peakEquity > 0 ? (state.peakEquity - eqNow) / state.peakEquity * 100 : 0;
+
+  // 3) Stops (se comprueban en cada ejecución dentro del horario)
+  const inWindow = market.isOptimalWindow || CONFIG.forceRun;
+  const inCooldown = state.cooldownUntil && market.etDate < state.cooldownUntil;
+  let stopReason = null;
+  const riskPos = state.positions.find(p => p.symbol === RISK);
+  if (inWindow && riskPos) {
+    const px = prices[RISK];
+    if (cfg.stopLossPct > 0 && px <= riskPos.entryPrice * (1 - cfg.stopLossPct / 100)) stopReason = `STOP_LOSS ${cfg.stopLossPct}%`;
+    else if (cfg.trailingStopPct > 0 && px <= riskPos.highWaterMark * (1 - cfg.trailingStopPct / 100)) stopReason = `TRAILING_STOP ${cfg.trailingStopPct}%`;
+    else if (cfg.maxCaidaCarteraPct > 0 && ddNowPct >= cfg.maxCaidaCarteraPct) stopReason = `MAX_CAIDA_CARTERA ${cfg.maxCaidaCarteraPct}%`;
+  }
+  if (stopReason) {
+    state.cooldownUntil = addDays(market.etDate, cfg.diasEsperaTrasStop + 1);
+    state.lastStop = { reason: stopReason, at: nowIso, until: state.cooldownUntil };
+    if (stopReason.startsWith('MAX_CAIDA')) state.peakEquity = eqNow; // tras la pausa se mide la caída desde aquí
+    addLog(logs, 'WARN', RISK, `Salta ${stopReason}: se pasa a ${SAFE} y se espera hasta el ${state.cooldownUntil}`);
+  }
+
+  // 4) Cartera objetivo
+  const pausedNow = stopReason || (state.cooldownUntil && market.etDate < state.cooldownUntil);
+  let targetW;
+  let why;
+  if (!cfg.botActivo) { targetW = { [SAFE]: 1 }; why = 'Bot desactivado en config.json: todo en refugio'; }
+  else if (pausedNow) { targetW = { [SAFE]: 1 }; why = `En espera tras ${state.lastStop?.reason || 'stop'} hasta el ${state.cooldownUntil}`; }
+  else if (regime === 'RIESGO') {
+    const w = cfg.porcentajeInvertido / 100;
+    targetW = w >= 1 ? { [RISK]: 1 } : w <= 0 ? { [SAFE]: 1 } : { [RISK]: w, [SAFE]: 1 - w };
+    why = `${RISK} sobre su media de ${N} días: ${cfg.porcentajeInvertido}% en ${RISK}`;
+  } else { targetW = { [SAFE]: 1 }; why = `${RISK} bajo su media de ${N} días: todo en ${SAFE}`; }
+  const targetKey = Object.entries(targetW).sort().map(([s, w]) => `${s}:${w.toFixed(4)}`).join('|');
+  // v5.0 no guardaba targetKey: se deduce de la posición única que tuviera
+  const currentKey = prev.targetKey || (state.positions.length === 1 ? `${state.positions[0].symbol}:1.0000` : null);
+  state.targetKey = currentKey;
+
+  const reason = `Cierre ${lastClose.toFixed(2)} ${lastClose > sma ? '>' : '<'} media ${N}d ${sma.toFixed(2)} (${distPct >= 0 ? '+' : ''}${distPct.toFixed(2)}%)`;
   state.signals = [
-    { symbol: CONFIG.riskSymbol, assetClass: 'STOCK', action: bullish ? 'BUY' : 'SELL', htfBullish: bullish, price: state.quotes.SPY.price, changePct: state.quotes.SPY.changePct, sma200: Number(sma200.toFixed(2)), lastClose: Number(lastClose.toFixed(2)), distancePct: Number(distPct.toFixed(2)), reason, updatedAt: nowIso },
-    { symbol: CONFIG.safeSymbol, assetClass: 'STOCK', action: bullish ? 'HOLD' : 'BUY', htfBullish: !bullish, price: state.quotes.BIL.price, changePct: state.quotes.BIL.changePct, reason: bullish ? 'Liquidez no necesaria (SPY en tendencia)' : 'Refugio en letras del Tesoro', updatedAt: nowIso }
+    { symbol: RISK, assetClass: 'STOCK', action: targetW[RISK] ? 'BUY' : 'SELL', htfBullish: regime === 'RIESGO', price: state.quotes[RISK].price, changePct: state.quotes[RISK].changePct, sma200: Number(sma.toFixed(2)), smaPeriod: N, lastClose: Number(lastClose.toFixed(2)), distancePct: Number(distPct.toFixed(2)), reason: `${reason} · ${why}`, updatedAt: nowIso },
+    { symbol: SAFE, assetClass: 'STOCK', action: targetW[SAFE] ? 'BUY' : 'HOLD', htfBullish: !targetW[RISK], price: state.quotes[SAFE].price, changePct: state.quotes[SAFE].changePct, reason: targetW[SAFE] ? `${Math.round(targetW[SAFE] * 100)}% en refugio` : 'Sin refugio', updatedAt: nowIso }
   ];
 
-  // 2) Ejecutar como mucho una vez al día, en horario de mercado
-  const current = state.positions[0]?.symbol || null;
-  const canTrade = (market.isOptimalWindow || CONFIG.forceRun) && state.lastDecisionDate !== market.etDate;
-  if (canTrade) {
-    if (current !== target) {
-      // Vender lo que haya
-      if (current) {
-        const p = state.positions[0];
-        const exitPrice = prices[current] * (1 - CONFIG.slippagePct);
+  // 5) Ejecutar: una vez al día o al saltar un stop, solo si cambia la cartera objetivo
+  const holdsOther = state.positions.some(p => !(p.symbol in targetW));
+  const decideToday = inWindow && (state.lastDecisionDate !== market.etDate || stopReason);
+  if (decideToday) {
+    if (targetKey !== currentKey || holdsOther) {
+      for (const p of [...state.positions]) {
+        const exitPrice = prices[p.symbol] * (1 - CONFIG.slippagePct);
         const proceeds = p.qty * exitPrice;
         const pnl = proceeds - p.notional;
-        await mirrorOrderToAlpaca('sell', current, p.qty * prices[current], logs);
+        await mirrorOrderToAlpaca('sell', p.symbol, p.qty * prices[p.symbol], logs);
         state.cash += proceeds;
         state.realizedPnl += pnl;
         state.closedTrades.unshift({
-          symbol: current, assetClass: 'STOCK', side: 'BUY', qty: p.qty, entryPrice: p.entryPrice,
+          symbol: p.symbol, assetClass: 'STOCK', side: 'BUY', qty: p.qty, entryPrice: p.entryPrice,
           exitPrice: Number(exitPrice.toFixed(4)), notional: Number(p.notional.toFixed(2)),
           pnl: Number(pnl.toFixed(2)), pnlPct: Number((pnl / p.notional * 100).toFixed(2)),
-          closeReason: bullish ? 'TENDENCIA_ALCISTA' : 'BAJO_MEDIA_200', openedAt: p.openedAt, closedAt: nowIso
+          closeReason: stopReason || (cfg.botActivo ? (regime === 'RIESGO' ? 'CAMBIO_A_RIESGO' : 'CAMBIO_A_REFUGIO') : 'BOT_DESACTIVADO'),
+          openedAt: p.openedAt, closedAt: nowIso
         });
-        addLog(logs, 'TRADE', current, `Venta por cambio de régimen · PnL ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}`);
-        state.positions = [];
+        addLog(logs, 'TRADE', p.symbol, `Venta · PnL ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}`);
       }
-      // Comprar el objetivo con TODA la caja (interés compuesto)
-      const notional = Math.floor(state.cash * 100) / 100;
-      if (notional >= 1) {
-        const entry = prices[target] * (1 + CONFIG.slippagePct);
-        const orderId = await mirrorOrderToAlpaca('buy', target, notional, logs);
-        state.positions = [{
-          symbol: target, assetClass: 'STOCK', side: 'BUY', qty: Number((notional / entry).toFixed(6)),
-          entryPrice: Number(entry.toFixed(4)), notional, openedAt: nowIso, reason, alpacaOrderId: orderId
-        }];
-        state.cash = Number((state.cash - notional).toFixed(2));
-        addLog(logs, 'TRADE', target, `Compra ${notional.toFixed(2)} (${bullish ? 'SPY sobre su media de 200 días' : 'SPY bajo su media: refugio en BIL'})`);
+      state.positions = [];
+      const total = state.cash;
+      for (const [sym, w] of Object.entries(targetW)) {
+        const notional = Math.floor(total * w * 100) / 100;
+        if (notional < 1) continue;
+        const entry = prices[sym] * (1 + CONFIG.slippagePct);
+        const orderId = await mirrorOrderToAlpaca('buy', sym, notional, logs);
+        state.positions.push({
+          symbol: sym, assetClass: 'STOCK', side: 'BUY', qty: Number((notional / entry).toFixed(6)),
+          entryPrice: Number(entry.toFixed(4)), highWaterMark: Number(entry.toFixed(4)), notional, openedAt: nowIso,
+          stopLossPrice: sym === RISK && cfg.stopLossPct > 0 ? Number((entry * (1 - cfg.stopLossPct / 100)).toFixed(2)) : null,
+          reason: why, alpacaOrderId: orderId
+        });
+        state.cash -= notional;
+        addLog(logs, 'TRADE', sym, `Compra ${notional.toFixed(2)} · ${why}`);
       }
+      state.targetKey = targetKey;
     } else {
-      addLog(logs, 'INFO', target, `Sin cambios: se mantiene ${target} · ${reason}`);
+      addLog(logs, 'INFO', RISK, `Sin cambios · ${why}`);
     }
     state.lastDecisionDate = market.etDate;
-    state.regime = bullish ? 'RIESGO' : 'REFUGIO';
+    state.regime = regime;
   }
 
-  // 3) Comprobar la cuenta de Alpaca (solo lectura)
+  // Stop de la posición de riesgo visible en la app (el trailing sube con el máximo)
+  for (const p of state.positions) {
+    if (p.symbol !== RISK) continue;
+    const sl = cfg.stopLossPct > 0 ? p.entryPrice * (1 - cfg.stopLossPct / 100) : 0;
+    const tr = cfg.trailingStopPct > 0 ? p.highWaterMark * (1 - cfg.trailingStopPct / 100) : 0;
+    p.stopLossPrice = Math.max(sl, tr) > 0 ? Number(Math.max(sl, tr).toFixed(2)) : null;
+    p.partialTaken = false;
+  }
+
+  // 6) Cuenta de Alpaca (solo lectura)
   if (CONFIG.alpacaKey && CONFIG.alpacaSecret) {
     try {
       const acc = await alpaca('GET', '/v2/account');
@@ -246,7 +353,7 @@ async function main() {
       state.brokerReconciled = acc.ok && pos.ok;
       if (pos.ok) {
         state.brokerPositions = (pos.data || []).map(p => ({ symbol: p.symbol, qty: Number(p.qty), marketValue: Number(p.market_value) }));
-        const others = state.brokerPositions.filter(p => ![CONFIG.riskSymbol, CONFIG.safeSymbol].includes(p.symbol));
+        const others = state.brokerPositions.filter(p => ![RISK, SAFE].includes(p.symbol));
         if (others.length) addLog(logs, 'WARN', 'ALPACA', `La cuenta tiene otras posiciones que este bot no gestiona: ${others.map(p => p.symbol).join(', ')}`);
       }
     } catch {
@@ -254,19 +361,19 @@ async function main() {
     }
   }
 
-  // 4) Valoración
-  const posValue = state.positions.reduce((a, p) => a + p.qty * (prices[p.symbol] ?? p.entryPrice), 0);
+  // 7) Valoración final
   state.cash = Number(state.cash.toFixed(2));
   state.realizedPnl = Number(state.realizedPnl.toFixed(2));
-  state.equity = Number((state.cash + posValue).toFixed(2));
+  state.equity = Number(valueNow().toFixed(2));
   state.peakEquity = Math.max(state.peakEquity, state.equity);
   const dd = state.peakEquity > 0 ? (state.peakEquity - state.equity) / state.peakEquity * 100 : 0;
   state.maxDrawdownPct = Number(Math.max(state.maxDrawdownPct, dd).toFixed(2));
+  state.currentDrawdownPct = Number(dd.toFixed(2));
   state.compoundingMultiplier = Number((state.equity / state.initialCapital).toFixed(4));
   state.dailyStartEquity = state.equity;
   state.dailyDateKey = market.etDate;
 
-  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v${VERSION} (${market.etTime}) · ${bullish ? 'SPY > media 200d' : 'SPY < media 200d'} · Equidad ${state.equity} (${state.compoundingMultiplier}x)`);
+  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v${VERSION} (${market.etTime}) · ${why} · Equidad ${state.equity} (${state.compoundingMultiplier}x)`);
   saveJSON(STATE_FILE, state);
   saveJSON(LOGS_FILE, logs);
 }

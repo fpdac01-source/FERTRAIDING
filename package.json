@@ -1,7 +1,7 @@
 {
   "name": "trading-islaritos",
-  "version": "5.0.0",
-  "description": "FERTRAIDING v5.0.0 - SPY + media 200 días, Alpaca Paper + PWA",
+  "version": "5.1.0",
+  "description": "FERTRAIDING v5.1.0 - SPY + media 200 días, Alpaca Paper + PWA",
   "main": "worker/run.js",
   "scripts": {
     "start": "node worker/run.js"
