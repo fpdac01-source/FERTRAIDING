@@ -1,8 +1,8 @@
 {
   "version": "4.1.0",
   "mode24x7": true,
-  "lastRun": "2026-12-16T03:55:43.967Z",
-  "updatedAt": "2026-12-16T03:55:43.967Z",
+  "lastRun": "2026-12-16T04:37:28.140Z",
+  "updatedAt": "2026-12-16T04:37:28.140Z",
   "initialCapital": 1000,
   "equity": 1000,
   "cash": 1000,
@@ -18,30 +18,6 @@
   "closedTrades": [],
   "historyCache": {
     "BTC-USD": [
-      {
-        "datetime": "2026-12-15T09:30:00.000Z",
-        "open": 44646.4296875,
-        "high": 44787.2890625,
-        "low": 44612.28125,
-        "close": 44697.609375,
-        "volume": 939212800
-      },
-      {
-        "datetime": "2026-12-15T09:45:00.000Z",
-        "open": 44705.3515625,
-        "high": 44902.48046875,
-        "low": 44692.359375,
-        "close": 44886.23046875,
-        "volume": 1180010496
-      },
-      {
-        "datetime": "2026-12-15T10:00:00.000Z",
-        "open": 44887.71875,
-        "high": 45147.8515625,
-        "low": 44861.1015625,
-        "close": 44981.671875,
-        "volume": 366620672
-      },
       {
         "datetime": "2026-12-15T10:15:00.000Z",
         "open": 45004.80078125,
@@ -607,43 +583,43 @@
         "open": 44733.66015625,
         "high": 44811.6796875,
         "low": 44715.62109375,
-        "close": 44739.87890625,
-        "volume": 78196736
+        "close": 44769.44140625,
+        "volume": 167124992
       },
       {
-        "datetime": "2026-12-16T03:55:37.000Z",
-        "open": 44741.6484375,
-        "high": 44741.6484375,
-        "low": 44741.6484375,
-        "close": 44741.6484375,
+        "datetime": "2026-12-16T04:00:00.000Z",
+        "open": 44805.3515625,
+        "high": 45181.76171875,
+        "low": 44805.3515625,
+        "close": 44957.44140625,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:15:00.000Z",
+        "open": 44953.41015625,
+        "high": 45099.23046875,
+        "low": 44952.4296875,
+        "close": 44976.390625,
+        "volume": 469098496
+      },
+      {
+        "datetime": "2026-12-16T04:30:00.000Z",
+        "open": 44968.91015625,
+        "high": 45046.62890625,
+        "low": 44947.30859375,
+        "close": 44955.73046875,
+        "volume": 172032
+      },
+      {
+        "datetime": "2026-12-16T04:37:27.000Z",
+        "open": 44942.44140625,
+        "high": 44942.44140625,
+        "low": 44942.44140625,
+        "close": 44942.44140625,
         "volume": 0
       }
     ],
     "ETH-USD": [
-      {
-        "datetime": "2026-12-15T09:30:00.000Z",
-        "open": 1372.0999755859375,
-        "high": 1374.9599609375,
-        "low": 1367.3599853515625,
-        "close": 1369.02001953125,
-        "volume": 365488128
-      },
-      {
-        "datetime": "2026-12-15T09:45:00.000Z",
-        "open": 1369.1400146484375,
-        "high": 1373.4599609375,
-        "low": 1368.9599609375,
-        "close": 1373.06005859375,
-        "volume": 0
-      },
-      {
-        "datetime": "2026-12-15T10:00:00.000Z",
-        "open": 1372.1700439453125,
-        "high": 1379.969970703125,
-        "low": 1372.1700439453125,
-        "close": 1376.2099609375,
-        "volume": 244443136
-      },
       {
         "datetime": "2026-12-15T10:15:00.000Z",
         "open": 1376.68994140625,
@@ -1209,43 +1185,43 @@
         "open": 1399.02001953125,
         "high": 1402.3599853515625,
         "low": 1398.949951171875,
-        "close": 1400.25,
-        "volume": 300447744
+        "close": 1401.1600341796875,
+        "volume": 355345408
       },
       {
-        "datetime": "2026-12-16T03:55:40.000Z",
-        "open": 1400.6600341796875,
-        "high": 1400.6600341796875,
-        "low": 1400.6600341796875,
-        "close": 1400.6600341796875,
+        "datetime": "2026-12-16T04:00:00.000Z",
+        "open": 1402,
+        "high": 1409.6600341796875,
+        "low": 1402,
+        "close": 1404.8599853515625,
+        "volume": 261470208
+      },
+      {
+        "datetime": "2026-12-16T04:15:00.000Z",
+        "open": 1404.5699462890625,
+        "high": 1408.31005859375,
+        "low": 1404.1600341796875,
+        "close": 1405.1500244140625,
+        "volume": 443604992
+      },
+      {
+        "datetime": "2026-12-16T04:30:00.000Z",
+        "open": 1405.02001953125,
+        "high": 1407.489990234375,
+        "low": 1404.469970703125,
+        "close": 1404.56005859375,
+        "volume": 35591168
+      },
+      {
+        "datetime": "2026-12-16T04:37:22.000Z",
+        "open": 1404.449951171875,
+        "high": 1404.449951171875,
+        "low": 1404.449951171875,
+        "close": 1404.449951171875,
         "volume": 0
       }
     ],
     "SOL-USD": [
-      {
-        "datetime": "2026-12-15T09:30:00.000Z",
-        "open": 55.630001068115234,
-        "high": 55.7599983215332,
-        "low": 55.52000045776367,
-        "close": 55.599998474121094,
-        "volume": 235008
-      },
-      {
-        "datetime": "2026-12-15T09:45:00.000Z",
-        "open": 55.59000015258789,
-        "high": 55.709999084472656,
-        "low": 55.439998626708984,
-        "close": 55.52000045776367,
-        "volume": 403200
-      },
-      {
-        "datetime": "2026-12-15T10:00:00.000Z",
-        "open": 55.4900016784668,
-        "high": 55.619998931884766,
-        "low": 55.34000015258789,
-        "close": 55.369998931884766,
-        "volume": 10588672
-      },
       {
         "datetime": "2026-12-15T10:15:00.000Z",
         "open": 55.36000061035156,
@@ -1810,44 +1786,44 @@
         "datetime": "2026-12-16T03:45:00.000Z",
         "open": 55.81999969482422,
         "high": 55.880001068115234,
-        "low": 55.7599983215332,
-        "close": 55.779998779296875,
-        "volume": 1287424
+        "low": 55.75,
+        "close": 55.7599983215332,
+        "volume": 1396480
       },
       {
-        "datetime": "2026-12-16T03:55:42.000Z",
-        "open": 55.77000045776367,
-        "high": 55.77000045776367,
+        "datetime": "2026-12-16T04:00:00.000Z",
+        "open": 55.79999923706055,
+        "high": 56.09000015258789,
         "low": 55.77000045776367,
-        "close": 55.77000045776367,
+        "close": 55.810001373291016,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:15:00.000Z",
+        "open": 55.79999923706055,
+        "high": 56,
+        "low": 55.79999923706055,
+        "close": 55.880001068115234,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:30:00.000Z",
+        "open": 55.869998931884766,
+        "high": 55.91999816894531,
+        "low": 55.810001373291016,
+        "close": 55.849998474121094,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:37:23.000Z",
+        "open": 55.849998474121094,
+        "high": 55.849998474121094,
+        "low": 55.849998474121094,
+        "close": 55.849998474121094,
         "volume": 0
       }
     ],
     "XRP-USD": [
-      {
-        "datetime": "2026-12-15T09:30:00.000Z",
-        "open": 0.7401000261306763,
-        "high": 0.7418000102043152,
-        "low": 0.7396000027656555,
-        "close": 0.7402999997138977,
-        "volume": 413056
-      },
-      {
-        "datetime": "2026-12-15T09:45:00.000Z",
-        "open": 0.7402999997138977,
-        "high": 0.7421000003814697,
-        "low": 0.7398999929428101,
-        "close": 0.7419999837875366,
-        "volume": 197376
-      },
-      {
-        "datetime": "2026-12-15T10:00:00.000Z",
-        "open": 0.7418000102043152,
-        "high": 0.7445999979972839,
-        "low": 0.741599977016449,
-        "close": 0.7429999709129333,
-        "volume": 5476480
-      },
       {
         "datetime": "2026-12-15T10:15:00.000Z",
         "open": 0.7434999942779541,
@@ -2413,43 +2389,43 @@
         "open": 0.7439000010490417,
         "high": 0.7444999814033508,
         "low": 0.7430999875068665,
-        "close": 0.7437999844551086,
-        "volume": 77696
+        "close": 0.7440999746322632,
+        "volume": 263168
       },
       {
-        "datetime": "2026-12-16T03:55:40.000Z",
-        "open": 0.7439000010490417,
-        "high": 0.7439000010490417,
-        "low": 0.7439000010490417,
-        "close": 0.7439000010490417,
+        "datetime": "2026-12-16T04:00:00.000Z",
+        "open": 0.7440999746322632,
+        "high": 0.7476999759674072,
+        "low": 0.7440999746322632,
+        "close": 0.7458000183105469,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:15:00.000Z",
+        "open": 0.7458999752998352,
+        "high": 0.7476000189781189,
+        "low": 0.7454000115394592,
+        "close": 0.7455999851226807,
+        "volume": 512
+      },
+      {
+        "datetime": "2026-12-16T04:30:00.000Z",
+        "open": 0.7452999949455261,
+        "high": 0.7462999820709229,
+        "low": 0.7450000047683716,
+        "close": 0.7452999949455261,
+        "volume": 0
+      },
+      {
+        "datetime": "2026-12-16T04:37:23.000Z",
+        "open": 0.745199978351593,
+        "high": 0.745199978351593,
+        "low": 0.745199978351593,
+        "close": 0.745199978351593,
         "volume": 0
       }
     ],
     "AVAX-USD": [
-      {
-        "datetime": "2026-12-15T09:30:00.000Z",
-        "open": 5.504000186920166,
-        "high": 5.520999908447266,
-        "low": 5.499000072479248,
-        "close": 5.504000186920166,
-        "volume": 0
-      },
-      {
-        "datetime": "2026-12-15T09:45:00.000Z",
-        "open": 5.504000186920166,
-        "high": 5.519999980926514,
-        "low": 5.499000072479248,
-        "close": 5.50600004196167,
-        "volume": 679376
-      },
-      {
-        "datetime": "2026-12-15T10:00:00.000Z",
-        "open": 5.506999969482422,
-        "high": 5.5289998054504395,
-        "low": 5.5,
-        "close": 5.506999969482422,
-        "volume": 288720
-      },
       {
         "datetime": "2026-12-15T10:15:00.000Z",
         "open": 5.507999897003174,
@@ -3016,14 +2992,38 @@
         "high": 5.584000110626221,
         "low": 5.576000213623047,
         "close": 5.578000068664551,
-        "volume": 2496
+        "volume": 20784
       },
       {
-        "datetime": "2026-12-16T03:55:35.000Z",
+        "datetime": "2026-12-16T04:00:00.000Z",
         "open": 5.578999996185303,
-        "high": 5.578999996185303,
+        "high": 5.616000175476074,
         "low": 5.578999996185303,
-        "close": 5.578999996185303,
+        "close": 5.585000038146973,
+        "volume": 48048
+      },
+      {
+        "datetime": "2026-12-16T04:15:00.000Z",
+        "open": 5.583000183105469,
+        "high": 5.6020002365112305,
+        "low": 5.583000183105469,
+        "close": 5.5980000495910645,
+        "volume": 495536
+      },
+      {
+        "datetime": "2026-12-16T04:30:00.000Z",
+        "open": 5.5920000076293945,
+        "high": 5.598999977111816,
+        "low": 5.591000080108643,
+        "close": 5.5960001945495605,
+        "volume": 1424
+      },
+      {
+        "datetime": "2026-12-16T04:37:22.000Z",
+        "open": 5.5929999351501465,
+        "high": 5.5929999351501465,
+        "low": 5.5929999351501465,
+        "close": 5.5929999351501465,
         "volume": 0
       }
     ],
@@ -7851,17 +7851,17 @@
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
       "htfBullish": false,
-      "price": 44741.65,
-      "changePct": 0,
-      "ema9": 44685.98,
-      "ema21": 44702.32,
-      "ema50": 44875.88,
-      "rsi": 57.59,
+      "price": 44942.44,
+      "changePct": -0.03,
+      "ema9": 44841.75,
+      "ema21": 44783.21,
+      "ema50": 44918.82,
+      "rsi": 69.4,
       "relVolume": 0,
-      "qualityScore": 15,
+      "qualityScore": 50,
       "action": "HOLD",
-      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 57.6",
-      "updatedAt": "2026-12-16T03:55:44.340Z"
+      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 69.4",
+      "updatedAt": "2026-12-16T04:37:28.586Z"
     },
     {
       "symbol": "ETH-USD",
@@ -7869,17 +7869,17 @@
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
       "htfBullish": false,
-      "price": 1400.66,
-      "changePct": 0.03,
-      "ema9": 1396.3,
-      "ema21": 1394.26,
-      "ema50": 1393.63,
-      "rsi": 62.1,
+      "price": 1404.45,
+      "changePct": -0.01,
+      "ema9": 1400.89,
+      "ema21": 1397.26,
+      "ema50": 1395.81,
+      "rsi": 72.78,
       "relVolume": 0,
-      "qualityScore": 65,
+      "qualityScore": 50,
       "action": "HOLD",
-      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 62.1",
-      "updatedAt": "2026-12-16T03:55:44.438Z"
+      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 72.8",
+      "updatedAt": "2026-12-16T04:37:28.671Z"
     },
     {
       "symbol": "SOL-USD",
@@ -7887,17 +7887,17 @@
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
       "htfBullish": false,
-      "price": 55.77,
-      "changePct": -0.02,
-      "ema9": 55.59,
-      "ema21": 55.47,
-      "ema50": 55.52,
-      "rsi": 67.44,
+      "price": 55.85,
+      "changePct": 0,
+      "ema9": 55.72,
+      "ema21": 55.57,
+      "ema50": 55.59,
+      "rsi": 75.16,
       "relVolume": 0,
-      "qualityScore": 65,
+      "qualityScore": 50,
       "action": "HOLD",
-      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 67.4",
-      "updatedAt": "2026-12-16T03:55:44.531Z"
+      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 75.2",
+      "updatedAt": "2026-12-16T04:37:28.748Z"
     },
     {
       "symbol": "XRP-USD",
@@ -7905,17 +7905,17 @@
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
       "htfBullish": false,
-      "price": 0.7439,
-      "changePct": 0.01,
-      "ema9": 0.7434,
-      "ema21": 0.744,
-      "ema50": 0.7462,
-      "rsi": 64.63,
+      "price": 0.7452,
+      "changePct": -0.01,
+      "ema9": 0.7446,
+      "ema21": 0.7445,
+      "ema50": 0.7464,
+      "rsi": 64.96,
       "relVolume": 0,
-      "qualityScore": 15,
+      "qualityScore": 40,
       "action": "HOLD",
-      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 64.6",
-      "updatedAt": "2026-12-16T03:55:44.620Z"
+      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 65.0",
+      "updatedAt": "2026-12-16T04:37:28.831Z"
     },
     {
       "symbol": "AVAX-USD",
@@ -7923,17 +7923,17 @@
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
       "htfBullish": false,
-      "price": 5.579,
-      "changePct": 0.02,
-      "ema9": 5.5676,
-      "ema21": 5.5562,
-      "ema50": 5.5485,
-      "rsi": 68.83,
+      "price": 5.593,
+      "changePct": -0.05,
+      "ema9": 5.5817,
+      "ema21": 5.5667,
+      "ema50": 5.5583,
+      "rsi": 72.41,
       "relVolume": 0,
       "qualityScore": 50,
       "action": "HOLD",
-      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 68.8",
-      "updatedAt": "2026-12-16T03:55:44.701Z"
+      "reason": "Espera MTF · 1H:NO · EMA9/21/50 · RSI 72.4",
+      "updatedAt": "2026-12-16T04:37:28.908Z"
     },
     {
       "symbol": "NVDA",
@@ -7951,7 +7951,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 37.3)",
-      "updatedAt": "2026-12-16T03:55:44.789Z"
+      "updatedAt": "2026-12-16T04:37:29.029Z"
     },
     {
       "symbol": "AAPL",
@@ -7969,7 +7969,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 38.3)",
-      "updatedAt": "2026-12-16T03:55:44.873Z"
+      "updatedAt": "2026-12-16T04:37:29.118Z"
     },
     {
       "symbol": "MSFT",
@@ -7987,7 +7987,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 45.3)",
-      "updatedAt": "2026-12-16T03:55:45.032Z"
+      "updatedAt": "2026-12-16T04:37:29.198Z"
     },
     {
       "symbol": "AMZN",
@@ -8005,7 +8005,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 25.8)",
-      "updatedAt": "2026-12-16T03:55:45.110Z"
+      "updatedAt": "2026-12-16T04:37:29.275Z"
     },
     {
       "symbol": "META",
@@ -8023,7 +8023,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 22.0)",
-      "updatedAt": "2026-12-16T03:55:45.201Z"
+      "updatedAt": "2026-12-16T04:37:29.445Z"
     },
     {
       "symbol": "TSLA",
@@ -8041,7 +8041,7 @@
       "qualityScore": 25,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 33.7)",
-      "updatedAt": "2026-12-16T03:55:45.289Z"
+      "updatedAt": "2026-12-16T04:37:29.605Z"
     },
     {
       "symbol": "SPY",
@@ -8059,7 +8059,7 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 33.4)",
-      "updatedAt": "2026-12-16T03:55:45.379Z"
+      "updatedAt": "2026-12-16T04:37:29.682Z"
     },
     {
       "symbol": "QQQ",
@@ -8077,104 +8077,104 @@
       "qualityScore": 0,
       "action": "SELL",
       "reason": "Giro técnico: pérdida estructura 15m (RSI 32.5)",
-      "updatedAt": "2026-12-16T03:55:45.464Z"
+      "updatedAt": "2026-12-16T04:37:29.761Z"
     }
   ],
   "quotes": {
     "BTC-USD": {
-      "price": 44741.65,
+      "price": 44942.44,
+      "changePct": -0.03,
+      "assetClass": "CRYPTO",
+      "source": "YAHOO_FINANCE",
+      "updatedAt": "2026-12-16T04:37:28.586Z"
+    },
+    "ETH-USD": {
+      "price": 1404.45,
+      "changePct": -0.01,
+      "assetClass": "CRYPTO",
+      "source": "YAHOO_FINANCE",
+      "updatedAt": "2026-12-16T04:37:28.671Z"
+    },
+    "SOL-USD": {
+      "price": 55.85,
       "changePct": 0,
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.340Z"
-    },
-    "ETH-USD": {
-      "price": 1400.66,
-      "changePct": 0.03,
-      "assetClass": "CRYPTO",
-      "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.438Z"
-    },
-    "SOL-USD": {
-      "price": 55.77,
-      "changePct": -0.02,
-      "assetClass": "CRYPTO",
-      "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.531Z"
+      "updatedAt": "2026-12-16T04:37:28.748Z"
     },
     "XRP-USD": {
-      "price": 0.7439,
-      "changePct": 0.01,
+      "price": 0.7452,
+      "changePct": -0.01,
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.620Z"
+      "updatedAt": "2026-12-16T04:37:28.831Z"
     },
     "AVAX-USD": {
-      "price": 5.579,
-      "changePct": 0.02,
+      "price": 5.593,
+      "changePct": -0.05,
       "assetClass": "CRYPTO",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.701Z"
+      "updatedAt": "2026-12-16T04:37:28.908Z"
     },
     "NVDA": {
       "price": 119.22,
       "changePct": 0.08,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.789Z"
+      "updatedAt": "2026-12-16T04:37:29.029Z"
     },
     "AAPL": {
       "price": 327.68,
       "changePct": 0.02,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:44.873Z"
+      "updatedAt": "2026-12-16T04:37:29.118Z"
     },
     "MSFT": {
       "price": 422.28,
       "changePct": -0.01,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.032Z"
+      "updatedAt": "2026-12-16T04:37:29.198Z"
     },
     "AMZN": {
       "price": 250.87,
       "changePct": 0,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.110Z"
+      "updatedAt": "2026-12-16T04:37:29.275Z"
     },
     "META": {
       "price": 657.72,
       "changePct": -0.02,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.201Z"
+      "updatedAt": "2026-12-16T04:37:29.445Z"
     },
     "TSLA": {
       "price": 366.18,
       "changePct": -0.02,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.289Z"
+      "updatedAt": "2026-12-16T04:37:29.605Z"
     },
     "SPY": {
       "price": 688.57,
       "changePct": 0.01,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.379Z"
+      "updatedAt": "2026-12-16T04:37:29.682Z"
     },
     "QQQ": {
       "price": 626.53,
       "changePct": 0.03,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-16T03:55:45.464Z"
+      "updatedAt": "2026-12-16T04:37:29.761Z"
     }
   },
   "marketStatus": {
-    "etTime": "Tue 22:55 ET",
+    "etTime": "Tue 23:37 ET",
     "isRegularOpen": false,
     "isOptimalWindow": false
   }
