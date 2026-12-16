@@ -1,5 +1,6 @@
 {
-  "_ayuda": "Parámetros de riesgo del bot. Edita los valores y guarda (commit) en GitHub; el bot los aplica en su siguiente ejecución. Los porcentajes se escriben como número: 8 significa 8 %. Pon 0 para desactivar un stop. Si un valor no es válido, el bot usa el valor por defecto y lo avisa en el log.",
+  "_ayuda": "Elige el perfil en perfilRiesgo: \"bajo\", \"medio\" o \"alto\" (sus valores están fijados en el bot y se ven en la app). Con \"personalizado\" el bot usa los valores de abajo. Porcentajes como número: 8 = 8 %. 0 desactiva un stop. Si un valor no es válido, el bot usa el valor por defecto y lo avisa en el log.",
+  "perfilRiesgo": "medio",
   "botActivo": true,
   "activoRiesgo": "SPY",
   "activoRefugio": "BIL",

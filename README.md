@@ -1,4 +1,4 @@
-# FERTRAIDING v5.1.0 · SPY + media de 200 días
+# FERTRAIDING v5.2.0 · SPY + media de 200 días
 
 Bot de inversión automático (Alpaca **paper** por defecto) y visor PWA.
 
@@ -11,6 +11,16 @@ Bot de inversión automático (Alpaca **paper** por defecto) y visor PWA.
 Backtest 2017–2026 (`backtest/rotation.js`): ~+9 % al año con una peor caída del ~20 %,
 frente a ~+13 % al año y ~34 % de caída de comprar y mantener SPY. Es una estrategia para
 **reducir caídas**, no para ganar más que el índice.
+
+## Perfiles de riesgo (`perfilRiesgo` en `config.json`)
+| Perfil | Qué hace | Al año 2000-2026 | Peor caída | Al año 2013-2026 |
+|---|---|---|---|---|
+| `bajo` | 50 % SPY con filtro de media 200 días, resto en BIL | +5,0 % | −10 % | +6,2 % |
+| `medio` (por defecto) | 100 % SPY con filtro de media 200 días | +7,6 % | −20 % | +10,1 % |
+| `alto` | 100 % QQQ con filtro de media 200 días, freno 35 % | +8,5 % | −51 % | +16,3 % |
+
+Comprar y mantener SPY en el mismo periodo: +7,9 % al año con −55 % de caída. Cifras de `backtest/profiles.js`
+(interés compuesto, costes, liquidez remunerada). Con `personalizado` se usan los parámetros sueltos de abajo.
 
 ## Parámetros de riesgo (`config.json`)
 Se editan en GitHub (botón **Editar en GitHub** de la pestaña *Riesgo & Configuración* de la app) y el bot los
