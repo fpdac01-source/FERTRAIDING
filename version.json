@@ -1,5 +1,5 @@
 {
-  "version": "3.4.0",
-  "build": "2026.12.14-v3.4.0-24x7",
-  "notes": "Modo continuo 24/7 sin bloqueo horario, rutas unificadas en ./worker/data/, triple respaldo de datos y Service Worker v3.4.0"
+  "version": "5.0.0",
+  "build": "2026.12.16-v5.0.0-spy-sma200",
+  "notes": "Estrategia SPY con filtro de media de 200 días (refugio en BIL), una decisión al día, interés compuesto, Alpaca paper"
 }

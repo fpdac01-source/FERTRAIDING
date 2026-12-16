@@ -1,7 +1,7 @@
 {
   "name": "trading-islaritos",
-  "version": "3.4.0",
-  "description": "Trading-Islaritos v3.4.0 - Motor continuo 24/7 NYSE / Alpaca Paper + PWA",
+  "version": "5.0.0",
+  "description": "FERTRAIDING v5.0.0 - SPY + media 200 días, Alpaca Paper + PWA",
   "main": "worker/run.js",
   "scripts": {
     "start": "node worker/run.js"
