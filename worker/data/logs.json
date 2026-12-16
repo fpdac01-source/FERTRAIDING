@@ -1,5 +1,21 @@
 [
   {
+    "timestamp": "2026-12-16T15:59:36.485Z",
+    "version": "4.1.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Ciclo v4.1.0 (Wed 10:59 ET) · Escala Compuesta: 1x · Riesgo: 1x",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-16T15:59:36.485Z",
+    "version": "4.1.0",
+    "level": "INFO",
+    "symbol": "ALPACA",
+    "message": "Broker conectado (PAPER) · Poder compra broker: 200000.00 $",
+    "detail": null
+  },
+  {
     "timestamp": "2026-12-16T15:20:21.549Z",
     "version": "4.1.0",
     "level": "INFO",
