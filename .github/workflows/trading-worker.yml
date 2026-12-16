@@ -1,4 +1,4 @@
-name: FERTRAIDING v5.0.0 (SPY + media 200 días)
+name: FERTRAIDING v5.2.0 (SPY + media 200 días)
 
 on:
   schedule:
@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Ejecutar motor v5.0.0
+      - name: Ejecutar motor v5.2.0
         run: node worker/run.js
 
       - name: Persistir estado y logs en worker/data/
@@ -45,7 +45,7 @@ jobs:
           git config --local user.name "Trading-Islaritos Bot"
           git add worker/data/state.json worker/data/logs.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore(data): v5.0.0 estado y logs [skip ci]"
+            git commit -m "chore(data): v5.2.0 estado y logs [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi

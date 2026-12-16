@@ -1,5 +1,5 @@
 /**
- * FERTRAIDING v5.1.0 - SPY con filtro de tendencia (media de 200 días) y riesgo configurable en config.json
+ * FERTRAIDING v5.2.0 - SPY con filtro de tendencia (media de 200 días) y riesgo configurable en config.json
  *
  * Regla (la misma que backtest/rotation.js):
  *   - Si el último CIERRE diario de SPY está por encima de su media de 200 días → 100 % en SPY.
@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = '5.1.0';
+const VERSION = '5.2.0';
 const DATA_DIR = path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const LOGS_FILE = path.join(DATA_DIR, 'logs.json');
@@ -31,6 +31,13 @@ const CONFIG = {
 
 // ---------- Parámetros de riesgo editables (config.json en la raíz del repo) ----------
 const USER_CONFIG_FILE = path.join(__dirname, '..', 'config.json');
+// Perfiles de riesgo (elegidos con backtest/profiles.js, 2000-2026). "personalizado" usa los valores sueltos de config.json.
+const PROFILES = {
+  bajo: { activoRiesgo: 'SPY', activoRefugio: 'BIL', porcentajeInvertido: 50, periodoMedia: 200, diasConfirmacion: 2, margenMediaPct: 0, stopLossPct: 0, trailingStopPct: 0, maxCaidaCarteraPct: 25, diasEsperaTrasStop: 5 },
+  medio: { activoRiesgo: 'SPY', activoRefugio: 'BIL', porcentajeInvertido: 100, periodoMedia: 200, diasConfirmacion: 2, margenMediaPct: 0, stopLossPct: 0, trailingStopPct: 0, maxCaidaCarteraPct: 25, diasEsperaTrasStop: 5 },
+  alto: { activoRiesgo: 'QQQ', activoRefugio: 'BIL', porcentajeInvertido: 100, periodoMedia: 200, diasConfirmacion: 2, margenMediaPct: 0, stopLossPct: 0, trailingStopPct: 0, maxCaidaCarteraPct: 35, diasEsperaTrasStop: 5 }
+};
+
 const RULES = {
   botActivo: { def: true, type: 'bool' },
   activoRiesgo: { def: 'SPY', type: 'symbol' },
@@ -59,6 +66,17 @@ function loadUserConfig(logs) {
     }
     cfg[k] = ok ? v : r.def;
     if (v !== undefined && !ok) addLog(logs, 'WARN', 'CONFIG', `Valor no válido en ${k} (${JSON.stringify(v)}); se usa ${JSON.stringify(r.def)}`);
+  }
+  const perfil = typeof raw?.perfilRiesgo === 'string' ? raw.perfilRiesgo.toLowerCase() : 'medio';
+  if (PROFILES[perfil]) {
+    Object.assign(cfg, PROFILES[perfil]);
+    cfg.perfilRiesgo = perfil;
+  } else if (perfil === 'personalizado') {
+    cfg.perfilRiesgo = 'personalizado';
+  } else {
+    addLog(logs, 'WARN', 'CONFIG', `perfilRiesgo no válido (${JSON.stringify(raw?.perfilRiesgo)}); se usa "medio"`);
+    Object.assign(cfg, PROFILES.medio);
+    cfg.perfilRiesgo = 'medio';
   }
   if (cfg.activoRiesgo === cfg.activoRefugio) {
     addLog(logs, 'WARN', 'CONFIG', 'activoRiesgo y activoRefugio son iguales; se usan SPY y BIL');
