@@ -1,4 +1,4 @@
-# FERTRAIDING v5.0.0 · SPY + media de 200 días
+# FERTRAIDING v5.1.0 · SPY + media de 200 días
 
 Bot de inversión automático (Alpaca **paper** por defecto) y visor PWA.
 
@@ -11,6 +11,25 @@ Bot de inversión automático (Alpaca **paper** por defecto) y visor PWA.
 Backtest 2017–2026 (`backtest/rotation.js`): ~+9 % al año con una peor caída del ~20 %,
 frente a ~+13 % al año y ~34 % de caída de comprar y mantener SPY. Es una estrategia para
 **reducir caídas**, no para ganar más que el índice.
+
+## Parámetros de riesgo (`config.json`)
+Se editan en GitHub (botón **Editar en GitHub** de la pestaña *Riesgo & Configuración* de la app) y el bot los
+aplica en su siguiente ejecución. La app solo los muestra: nadie puede cambiarlos desde la página pública.
+
+| Parámetro | Qué hace | Por defecto |
+|---|---|---|
+| `botActivo` | Interruptor general (false = todo a refugio) | true |
+| `activoRiesgo` / `activoRefugio` | Qué compra en tendencia / dónde se refugia | SPY / BIL |
+| `porcentajeInvertido` | % de la cartera en el activo de riesgo en tendencia | 100 |
+| `periodoMedia` | Días de la media móvil | 200 |
+| `diasConfirmacion` | Cierres seguidos necesarios para cambiar | 1 |
+| `margenMediaPct` | Banda alrededor de la media | 0 |
+| `stopLossPct` | Venta si cae X % desde la compra (0 = apagado) | 0 |
+| `trailingStopPct` | Venta si cae X % desde el máximo (0 = apagado) | 0 |
+| `maxCaidaCarteraPct` | Todo a refugio si la cartera cae X % desde su máximo (0 = apagado) | 0 |
+| `diasEsperaTrasStop` | Días naturales en refugio tras un stop | 5 |
+
+El modo *paper* / real **no** está aquí a propósito: se controla con el secret `ALPACA_PAPER`.
 
 ## Estructura
 - `.github/workflows/trading-worker.yml`: ejecuta el bot cada hora durante la sesión (lunes a viernes).

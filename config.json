@@ -1,0 +1,14 @@
+{
+  "_ayuda": "Parámetros de riesgo del bot. Edita los valores y guarda (commit) en GitHub; el bot los aplica en su siguiente ejecución. Los porcentajes se escriben como número: 8 significa 8 %. Pon 0 para desactivar un stop. Si un valor no es válido, el bot usa el valor por defecto y lo avisa en el log.",
+  "botActivo": true,
+  "activoRiesgo": "SPY",
+  "activoRefugio": "BIL",
+  "porcentajeInvertido": 100,
+  "periodoMedia": 200,
+  "diasConfirmacion": 1,
+  "margenMediaPct": 0,
+  "stopLossPct": 0,
+  "trailingStopPct": 0,
+  "maxCaidaCarteraPct": 0,
+  "diasEsperaTrasStop": 5
+}
