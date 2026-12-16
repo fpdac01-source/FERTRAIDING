@@ -1,0 +1,430 @@
+{
+  "generatedAt": "2026-12-16T21:00:32.219Z",
+  "period": {
+    "from": "2017-10-05",
+    "mid": "2022-05-10",
+    "to": "2026-12-16"
+  },
+  "assumptions": {
+    "INITIAL": 1000,
+    "MAX_POS": 4,
+    "SLIP": 0.0005,
+    "BORROW_YEAR": 0.003,
+    "STOP_PCT": 0.08,
+    "execution": "señal al cierre, orden en la apertura siguiente"
+  },
+  "summary": [
+    {
+      "estrategia": "actual_diaria",
+      "final": 4658.98,
+      "anual": 18.2,
+      "maxCaida": 29.8,
+      "ops": 280,
+      "acierto": 37.1,
+      "pf": 1.38,
+      "cortosPnl": -1520.49,
+      "soloLargosAnual": 19.6,
+      "soloLargosCaida": 28.6,
+      "mitad1Anual": 30.2,
+      "mitad2Anual": 6.6,
+      "largosM1": 27.4,
+      "largosM2": 12.4,
+      "largosM2Caida": 26.7
+    },
+    {
+      "estrategia": "ruptura_20d",
+      "final": 2438.06,
+      "anual": 10.2,
+      "maxCaida": 37.6,
+      "ops": 296,
+      "acierto": 42.2,
+      "pf": 1.21,
+      "cortosPnl": -1850.32,
+      "soloLargosAnual": 18,
+      "soloLargosCaida": 21.2,
+      "mitad1Anual": 19.3,
+      "mitad2Anual": 0.1,
+      "largosM1": 24.3,
+      "largosM2": 12.1,
+      "largosM2Caida": 21.2
+    },
+    {
+      "estrategia": "rsi2_reversion",
+      "final": 1443.36,
+      "anual": 4.1,
+      "maxCaida": 32.5,
+      "ops": 732,
+      "acierto": 65.3,
+      "pf": 1.13,
+      "cortosPnl": -427.33,
+      "soloLargosAnual": 8,
+      "soloLargosCaida": 25.4,
+      "mitad1Anual": 5.4,
+      "mitad2Anual": 2.8,
+      "largosM1": 6.4,
+      "largosM2": 9.7,
+      "largosM2Caida": 9.3
+    },
+    {
+      "estrategia": "tendencia_50_200",
+      "final": 2377.26,
+      "anual": 9.9,
+      "maxCaida": 42.2,
+      "ops": 206,
+      "acierto": 35,
+      "pf": 1.27,
+      "cortosPnl": -1056.06,
+      "soloLargosAnual": 15.2,
+      "soloLargosCaida": 27,
+      "mitad1Anual": 18.7,
+      "mitad2Anual": 1.8,
+      "largosM1": 21.7,
+      "largosM2": 9.1,
+      "largosM2Caida": 27
+    }
+  ],
+  "benchmarks": {
+    "SPY": {
+      "retPct": 213.9,
+      "anualPct": 13.2,
+      "maxDDPct": 33.7
+    },
+    "SPY_mitad1": {
+      "retPct": 69,
+      "anualPct": 12.1,
+      "maxDDPct": 33.7
+    },
+    "SPY_mitad2": {
+      "retPct": 85.4,
+      "anualPct": 14.4,
+      "maxDDPct": 18.8
+    },
+    "las_8_a_partes_iguales": {
+      "retPct": 838.5,
+      "anualPct": 27.6,
+      "maxDDPct": 53.4
+    }
+  },
+  "detail": {
+    "actual_diaria": {
+      "label": "La lógica actual del bot (EMA9/21/50 + RSI 53-68) en velas diarias, con filtro SMA200",
+      "largos_y_cortos": {
+        "final": 4658.98,
+        "retPct": 365.9,
+        "anualPct": 18.2,
+        "maxDDPct": 29.8,
+        "trades": 280,
+        "winPct": 37.1,
+        "pf": 1.38,
+        "shortsPnl": -1520.49,
+        "costs": 260.23
+      },
+      "solo_largos": {
+        "final": 5200.09,
+        "retPct": 420,
+        "anualPct": 19.6,
+        "maxDDPct": 28.6,
+        "trades": 206,
+        "winPct": 38.3,
+        "pf": 1.75,
+        "shortsPnl": 0,
+        "costs": 185.74
+      },
+      "sin_costes": {
+        "final": 4989.59,
+        "retPct": 399,
+        "anualPct": 19.1,
+        "maxDDPct": 28.2,
+        "trades": 280,
+        "winPct": 37.1,
+        "pf": 1.41,
+        "shortsPnl": -1508.95,
+        "costs": 0
+      },
+      "mitad1": {
+        "final": 3355.42,
+        "retPct": 235.5,
+        "anualPct": 30.2,
+        "maxDDPct": 27.2,
+        "trades": 126,
+        "winPct": 38.9,
+        "pf": 2.08,
+        "shortsPnl": -290.88,
+        "costs": 65.74
+      },
+      "mitad2": {
+        "final": 1344.36,
+        "retPct": 34.4,
+        "anualPct": 6.6,
+        "maxDDPct": 29.8,
+        "trades": 157,
+        "winPct": 34.4,
+        "pf": 1.1,
+        "shortsPnl": -483.62,
+        "costs": 57.27
+      },
+      "largos_mitad1": {
+        "final": 3042.4,
+        "retPct": 204.2,
+        "anualPct": 27.4,
+        "maxDDPct": 22.4,
+        "trades": 97,
+        "winPct": 44.3,
+        "pf": 2.69,
+        "shortsPnl": 0,
+        "costs": 45.66
+      },
+      "largos_mitad2": {
+        "final": 1709.2,
+        "retPct": 70.9,
+        "anualPct": 12.4,
+        "maxDDPct": 26.7,
+        "trades": 109,
+        "winPct": 33,
+        "pf": 1.49,
+        "shortsPnl": 0,
+        "costs": 46.04
+      }
+    },
+    "ruptura_20d": {
+      "label": "Ruptura del máximo de 20 días (salida en mínimo de 10 días), con filtro SMA200",
+      "largos_y_cortos": {
+        "final": 2438.06,
+        "retPct": 143.8,
+        "anualPct": 10.2,
+        "maxDDPct": 37.6,
+        "trades": 296,
+        "winPct": 42.2,
+        "pf": 1.21,
+        "shortsPnl": -1850.32,
+        "costs": 171.97
+      },
+      "solo_largos": {
+        "final": 4595.78,
+        "retPct": 359.6,
+        "anualPct": 18,
+        "maxDDPct": 21.2,
+        "trades": 195,
+        "winPct": 51.3,
+        "pf": 1.81,
+        "shortsPnl": 0,
+        "costs": 155.49
+      },
+      "sin_costes": {
+        "final": 2720.72,
+        "retPct": 172.1,
+        "anualPct": 11.5,
+        "maxDDPct": 36.2,
+        "trades": 295,
+        "winPct": 42.4,
+        "pf": 1.24,
+        "shortsPnl": -1901.45,
+        "costs": 0
+      },
+      "mitad1": {
+        "final": 2250.25,
+        "retPct": 125,
+        "anualPct": 19.3,
+        "maxDDPct": 20.5,
+        "trades": 134,
+        "winPct": 46.3,
+        "pf": 1.66,
+        "shortsPnl": -504.19,
+        "costs": 55.4
+      },
+      "mitad2": {
+        "final": 1006.91,
+        "retPct": 0.7,
+        "anualPct": 0.1,
+        "maxDDPct": 37.6,
+        "trades": 165,
+        "winPct": 36.4,
+        "pf": 0.95,
+        "shortsPnl": -714.54,
+        "costs": 49.32
+      },
+      "largos_mitad1": {
+        "final": 2717.91,
+        "retPct": 171.8,
+        "anualPct": 24.3,
+        "maxDDPct": 19.2,
+        "trades": 89,
+        "winPct": 59.6,
+        "pf": 3.12,
+        "shortsPnl": 0,
+        "costs": 37.69
+      },
+      "largos_mitad2": {
+        "final": 1690.92,
+        "retPct": 69.1,
+        "anualPct": 12.1,
+        "maxDDPct": 21.2,
+        "trades": 106,
+        "winPct": 44.3,
+        "pf": 1.52,
+        "shortsPnl": 0,
+        "costs": 43.34
+      }
+    },
+    "rsi2_reversion": {
+      "label": "Reversión a la media RSI(2): compra caídas fuertes en tendencia alcista (SMA200), vende al cerrar sobre SMA5",
+      "largos_y_cortos": {
+        "final": 1443.36,
+        "retPct": 44.3,
+        "anualPct": 4.1,
+        "maxDDPct": 32.5,
+        "trades": 732,
+        "winPct": 65.3,
+        "pf": 1.13,
+        "shortsPnl": -427.33,
+        "costs": 232.47
+      },
+      "solo_largos": {
+        "final": 2030.95,
+        "retPct": 103.1,
+        "anualPct": 8,
+        "maxDDPct": 25.4,
+        "trades": 526,
+        "winPct": 69.2,
+        "pf": 1.46,
+        "shortsPnl": 0,
+        "costs": 194.47
+      },
+      "sin_costes": {
+        "final": 1747.12,
+        "retPct": 74.7,
+        "anualPct": 6.3,
+        "maxDDPct": 29.4,
+        "trades": 732,
+        "winPct": 66.5,
+        "pf": 1.2,
+        "shortsPnl": -415.13,
+        "costs": 0
+      },
+      "mitad1": {
+        "final": 1270.46,
+        "retPct": 27,
+        "anualPct": 5.4,
+        "maxDDPct": 32.5,
+        "trades": 339,
+        "winPct": 65.2,
+        "pf": 1.18,
+        "shortsPnl": -45.08,
+        "costs": 93.55
+      },
+      "mitad2": {
+        "final": 1136.09,
+        "retPct": 13.6,
+        "anualPct": 2.8,
+        "maxDDPct": 27.3,
+        "trades": 393,
+        "winPct": 65.4,
+        "pf": 1.09,
+        "shortsPnl": -300.87,
+        "costs": 109.35
+      },
+      "largos_mitad1": {
+        "final": 1328.68,
+        "retPct": 32.9,
+        "anualPct": 6.4,
+        "maxDDPct": 25.4,
+        "trades": 267,
+        "winPct": 69.3,
+        "pf": 1.3,
+        "shortsPnl": 0,
+        "costs": 75.98
+      },
+      "largos_mitad2": {
+        "final": 1528.55,
+        "retPct": 52.9,
+        "anualPct": 9.7,
+        "maxDDPct": 9.3,
+        "trades": 259,
+        "winPct": 69.1,
+        "pf": 1.61,
+        "shortsPnl": 0,
+        "costs": 89.17
+      }
+    },
+    "tendencia_50_200": {
+      "label": "Seguir la tendencia: dentro si SMA50 > SMA200 y precio > SMA50",
+      "largos_y_cortos": {
+        "final": 2377.26,
+        "retPct": 137.7,
+        "anualPct": 9.9,
+        "maxDDPct": 42.2,
+        "trades": 206,
+        "winPct": 35,
+        "pf": 1.27,
+        "shortsPnl": -1056.06,
+        "costs": 118.96
+      },
+      "solo_largos": {
+        "final": 3676.64,
+        "retPct": 267.7,
+        "anualPct": 15.2,
+        "maxDDPct": 27,
+        "trades": 155,
+        "winPct": 36.1,
+        "pf": 1.72,
+        "shortsPnl": 0,
+        "costs": 101.65
+      },
+      "sin_costes": {
+        "final": 2494.45,
+        "retPct": 149.4,
+        "anualPct": 10.5,
+        "maxDDPct": 41.3,
+        "trades": 206,
+        "winPct": 35.4,
+        "pf": 1.29,
+        "shortsPnl": -1058.7,
+        "costs": 0
+      },
+      "mitad1": {
+        "final": 2194.48,
+        "retPct": 119.4,
+        "anualPct": 18.7,
+        "maxDDPct": 26.6,
+        "trades": 97,
+        "winPct": 36.1,
+        "pf": 1.74,
+        "shortsPnl": -108.25,
+        "costs": 34.47
+      },
+      "mitad2": {
+        "final": 1084.08,
+        "retPct": 8.4,
+        "anualPct": 1.8,
+        "maxDDPct": 42.2,
+        "trades": 111,
+        "winPct": 31.5,
+        "pf": 1.02,
+        "shortsPnl": -547.19,
+        "costs": 39.6
+      },
+      "largos_mitad1": {
+        "final": 2464.37,
+        "retPct": 146.4,
+        "anualPct": 21.7,
+        "maxDDPct": 24.4,
+        "trades": 80,
+        "winPct": 37.5,
+        "pf": 2.28,
+        "shortsPnl": 0,
+        "costs": 31
+      },
+      "largos_mitad2": {
+        "final": 1491.92,
+        "retPct": 49.2,
+        "anualPct": 9.1,
+        "maxDDPct": 27,
+        "trades": 75,
+        "winPct": 34.7,
+        "pf": 1.47,
+        "shortsPnl": 0,
+        "costs": 28.67
+      }
+    }
+  }
+}
