@@ -1,12 +1,13 @@
-name: FERTRAIDING v4.0.0 (Interés Compuesto + Multi-Timeframe)
+name: FERTRAIDING v5.0.0 (SPY + media 200 días)
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Cada hora en punto+20 durante la sesión de EE. UU. (lunes a viernes). El bot decide 1 vez al día.
+    - cron: '20 14-20 * * 1-5'
   workflow_dispatch:
     inputs:
       allow_after_hours_exec:
-        description: 'Permitir ejecución de acciones fuera de horario NYSE/NASDAQ solo para test (true/false)'
+        description: 'Forzar la decisión fuera de horario, solo para test (true/false)'
         required: false
         default: 'false'
 
@@ -21,11 +22,9 @@ jobs:
   run-bot:
     runs-on: ubuntu-latest
     env:
-      TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVEDATA_API_KEY || secrets.TWELVE_DATA_KEY }}
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY || secrets.APCA_API_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY || secrets.APCA_API_SECRET_KEY }}
       ALPACA_PAPER: ${{ vars.ALPACA_PAPER || secrets.ALPACA_PAPER || 'true' }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ALLOW_AFTER_HOURS_EXEC: ${{ github.event.inputs.allow_after_hours_exec || 'false' }}
 
     steps:
@@ -37,7 +36,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Ejecutar Motor Compuesto v4.0.0
+      - name: Ejecutar motor v5.0.0
         run: node worker/run.js
 
       - name: Persistir estado y logs en worker/data/
@@ -46,7 +45,7 @@ jobs:
           git config --local user.name "Trading-Islaritos Bot"
           git add worker/data/state.json worker/data/logs.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore(data): v4.0.0 compounded MTF state & logs [skip ci]"
+            git commit -m "chore(data): v5.0.0 estado y logs [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi

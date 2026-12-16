@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trading-islaritos-v3.4.0';
+const CACHE_NAME = 'fertraiding-v5.0.0';
 const STATIC_ASSETS = ['./index.html', './manifest.json', './sw.js', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-16T21:04:11.797Z",
+  "period": {
+    "START": "2017-10-05",
+    "MID": "2022-05-10",
+    "to": "2026-12-16"
+  },
+  "universe": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "EFA",
+    "EEM",
+    "TLT",
+    "IEF",
+    "GLD",
+    "VNQ",
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB"
+  ],
+  "slippage": 0.0005,
+  "rows": [
+    {
+      "estrategia": "Comprar y mantener SPY",
+      "final": 3143,
+      "anual": 13.3,
+      "peorCaida": 33.7,
+      "ops": 1,
+      "m1Anual": 12.1,
+      "m1Caida": 33.7,
+      "m2Anual": 14.4,
+      "m2Caida": 18.8
+    },
+    {
+      "estrategia": "SPY con filtro SMA200 (diario)",
+      "final": 2198,
+      "anual": 8.9,
+      "peorCaida": 19.7,
+      "ops": 149,
+      "m1Anual": 8.2,
+      "m1Caida": 19.7,
+      "m2Anual": 9.7,
+      "m2Caida": 10.5
+    },
+    {
+      "estrategia": "SPY con filtro SMA200 (fin de mes)",
+      "final": 1730,
+      "anual": 6.1,
+      "peorCaida": 25.1,
+      "ops": 53,
+      "m1Anual": 5.2,
+      "m1Caida": 22.5,
+      "m2Anual": 7.1,
+      "m2Caida": 11.6
+    },
+    {
+      "estrategia": "Rotación momentum top 3 de 18 ETFs",
+      "final": 2254,
+      "anual": 9.2,
+      "peorCaida": 31.5,
+      "ops": 418,
+      "m1Anual": 8.9,
+      "m1Caida": 31.5,
+      "m2Anual": 7.6,
+      "m2Caida": 21.1
+    },
+    {
+      "estrategia": "Rotación momentum top 5 de 18 ETFs",
+      "final": 2504,
+      "anual": 10.5,
+      "peorCaida": 23.2,
+      "ops": 666,
+      "m1Anual": 8.5,
+      "m1Caida": 23.2,
+      "m2Anual": 10.9,
+      "m2Caida": 15.6
+    },
+    {
+      "estrategia": "Bot actual en diario, solo largos (daily.js)",
+      "final": 5200,
+      "anual": 19.6,
+      "peorCaida": 28.6,
+      "ops": 206,
+      "m1Anual": 27.4,
+      "m1Caida": 22.4,
+      "m2Anual": 12.4,
+      "m2Caida": 26.7
+    }
+  ]
+}

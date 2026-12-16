@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FERTRAIDING v4.0.0 · Arquitectura Interés Compuesto &amp; Multi-Timeframe</title>
+  <title>FERTRAIDING v5.0.0 · SPY + media de 200 días</title>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
@@ -170,7 +170,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="live-dot"></span>
-      <h1>FERTRAIDING · v4.0.0 Interés Compuesto</h1>
+      <h1>FERTRAIDING · v5.0.0 Interés Compuesto</h1>
       <span class="badge green">MULTI-TF (1H + 15M)</span>
       <span class="badge purple">TP Parcial + Trailing + Broker Sync</span>
     </div>
@@ -194,7 +194,7 @@
       <strong>BOLSA EE.UU. (Acciones):</strong> <span id="market-session-text">Calculando horario ET...</span>
     </div>
     <div>
-      <strong>MOTOR COMPUESTO v4.0.0:</strong> Filtro Macro <span class="pos">1H</span> + Entrada <span class="pos">15M</span> · Toma parcial 50% en TP1 + Trailing Stop en resto
+      <strong>MOTOR v5.0.0:</strong> 100% en <span class="pos">SPY</span> si su cierre diario está sobre la media de 200 días; si no, refugio en <span class="pos">BIL</span> · Reinvierte todo lo ganado
     </div>
   </div>
 
@@ -237,27 +237,14 @@
           <div class="panel-header">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <select id="symbol-select" class="symbol-select" onchange="onSymbolChange(this.value)">
-                <optgroup label="Criptomonedas (24/7)">
-                  <option value="BTC-USD">BTC-USD · Bitcoin</option>
-                  <option value="ETH-USD">ETH-USD · Ethereum</option>
-                  <option value="SOL-USD">SOL-USD · Solana</option>
-                  <option value="XRP-USD">XRP-USD · Ripple</option>
-                  <option value="AVAX-USD">AVAX-USD · Avalanche</option>
-                </optgroup>
-                <optgroup label="Acciones &amp; ETFs EE.UU.">
-                  <option value="NVDA">NVDA · Nvidia</option>
-                  <option value="AAPL">AAPL · Apple</option>
-                  <option value="MSFT">MSFT · Microsoft</option>
-                  <option value="AMZN">AMZN · Amazon</option>
-                  <option value="META">META · Meta</option>
-                  <option value="TSLA">TSLA · Tesla</option>
+                <optgroup label="Estrategia SPY + media 200 días">
                   <option value="SPY">SPY · S&amp;P 500 ETF</option>
-                  <option value="QQQ">QQQ · Nasdaq 100 ETF</option>
+                  <option value="BIL">BIL · Letras del Tesoro (refugio)</option>
                 </optgroup>
               </select>
 
               <span class="badge purple" id="chart-asset-type">CRIPTO 24/7</span>
-              <span class="badge" id="chart-htf-badge">Macro 1H: --</span>
+              <span class="badge" id="chart-htf-badge">Media 200d: --</span>
 
               <div class="live-ticker-box">
                 <span class="ticker-price" id="chart-live-price">--.-- $</span>
@@ -363,7 +350,7 @@
     <div id="view-logs" class="hidden">
       <section class="panel">
         <div class="panel-header">
-          <div class="panel-title">Log del Motor v4.0.0 &amp; Reconciliación de Broker</div>
+          <div class="panel-title">Log del Motor v5.0.0 &amp; Reconciliación de Broker</div>
           <span class="badge" id="log-count-badge">0 entradas</span>
         </div>
         <div class="log-box" id="logs-container">
@@ -375,22 +362,11 @@
 
   <script>
     const ASSETS = [
-      { symbol: 'BTC-USD', name: 'Bitcoin', type: 'CRYPTO' },
-      { symbol: 'ETH-USD', name: 'Ethereum', type: 'CRYPTO' },
-      { symbol: 'SOL-USD', name: 'Solana', type: 'CRYPTO' },
-      { symbol: 'XRP-USD', name: 'Ripple', type: 'CRYPTO' },
-      { symbol: 'AVAX-USD', name: 'Avalanche', type: 'CRYPTO' },
-      { symbol: 'NVDA', name: 'Nvidia', type: 'STOCK' },
-      { symbol: 'AAPL', name: 'Apple', type: 'STOCK' },
-      { symbol: 'MSFT', name: 'Microsoft', type: 'STOCK' },
-      { symbol: 'AMZN', name: 'Amazon', type: 'STOCK' },
-      { symbol: 'META', name: 'Meta', type: 'STOCK' },
-      { symbol: 'TSLA', name: 'Tesla', type: 'STOCK' },
       { symbol: 'SPY', name: 'S&P 500 ETF', type: 'STOCK' },
-      { symbol: 'QQQ', name: 'Nasdaq 100 ETF', type: 'STOCK' }
+      { symbol: 'BIL', name: 'Letras del Tesoro 1-3m', type: 'STOCK' }
     ];
 
-    let selectedSymbol = 'BTC-USD';
+    let selectedSymbol = 'SPY';
     let selectedInterval = '15m';
     let watchFilter = 'ALL';
     let botState = null;
@@ -614,7 +590,7 @@
         const price = q.price ?? sig.price;
         const chg = q.changePct ?? sig.changePct ?? 0;
         const action = sig.action || 'HOLD';
-        const htf = sig.htfBullish === true ? '1H Alcista' : sig.htfBullish === false ? '1H Lateral/Bajista' : a.name;
+        const htf = sig.sma200 != null ? `Media 200d: ${sig.sma200}` : a.name;
         const decimals = price != null && Number(price) < 10 ? 4 : 2;
 
         return `
@@ -638,10 +614,10 @@
         b.textContent = curSig.action;
         b.className = `sig-pill sig-${curSig.action}`;
         const htfEl = document.getElementById('chart-htf-badge');
-        htfEl.textContent = curSig.htfBullish ? 'Macro 1H: ALCISTA' : 'Macro 1H: NEUTRO/BAJISTA';
+        htfEl.textContent = curSig.htfBullish ? 'Media 200d: ALCISTA' : 'Media 200d: BAJISTA';
         htfEl.className = `badge ${curSig.htfBullish ? 'green' : 'amber'}`;
         document.getElementById('chart-indicators-text').textContent =
-          `RSI(14): ${curSig.rsi ?? '--'} · Vol: ${curSig.relVolume ?? '--'}x · Score: ${curSig.qualityScore ?? '--'}/100`;
+          curSig.reason || '--';
       }
 
       // Open Positions
