@@ -1,5 +1,29 @@
 [
   {
+    "timestamp": "2026-12-16T21:03:16.801Z",
+    "version": "4.1.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Fin ciclo v4.1.0 · Equidad: 1000 € (1x) · Caja: 1000 € · MaxDD: 0%",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-16T21:03:14.414Z",
+    "version": "4.1.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Ciclo v4.1.0 (Wed 16:03 ET) · Escala Compuesta: 1x · Riesgo: 1x",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-16T21:03:14.414Z",
+    "version": "4.1.0",
+    "level": "INFO",
+    "symbol": "ALPACA",
+    "message": "Broker conectado (PAPER) · Poder compra broker: 200000.00 $",
+    "detail": null
+  },
+  {
     "timestamp": "2026-12-16T20:22:47.078Z",
     "version": "4.1.0",
     "level": "INFO",
