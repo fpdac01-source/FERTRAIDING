@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: trading-islaritos-worker-24x7
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   run-bot:
