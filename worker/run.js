@@ -203,7 +203,7 @@ async function fetchYahooCandles(symbol, interval, range) {
 async function fetchTwelveData15m(asset) {
   if (!CONFIG.twelveDataKey) return null;
   const tdSym = asset.assetClass === 'CRYPTO' ? asset.alpacaSymbol : asset.symbol;
-  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(tdSym)}&interval=15min&outputsize=75&apikey=${encodeURIComponent(CONFIG.twelveDataKey)}`;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(tdSym)}&interval=15min&outputsize=75&timezone=UTC&apikey=${encodeURIComponent(CONFIG.twelveDataKey)}`;
   try {
     const res = await fetch(url);
     const data = await res.json();
@@ -236,7 +236,7 @@ async function getMultiTimeframeData(asset, state, logs) {
   } else if (Array.isArray(state.historyCache?.[asset.symbol]) && state.historyCache[asset.symbol].length >= 55) {
     source = 'LOCAL_CACHE';
     candles15m = state.historyCache[asset.symbol];
-    addLog(logs, 'WARN', asset.symbol, 'Usando caché local 15m (solo gestión de salidas)');
+    addLog(logs, 'WARN', asset.symbol, 'Usando caché local 15m (sin entradas ni salidas: precio no fresco)');
   } else {
     addLog(logs, 'ERROR', asset.symbol, 'Sin datos 15m suficientes');
     return null;
@@ -268,7 +268,23 @@ function computeRSI(closes, period = 14) {
   return 100 - 100 / (1 + rs);
 }
 
-function evaluateMultiTimeframeStrategy(asset, mtf) {
+function candleStartMs(candle) {
+  const dt = String(candle.datetime || '');
+  // Yahoo da ISO en UTC; Twelve Data se pide con timezone=UTC y llega como "YYYY-MM-DD HH:mm:ss"
+  return Date.parse(dt.includes('T') ? dt : dt.replace(' ', 'T') + 'Z');
+}
+
+function findLastClosedCandleIndex(candles, intervalMin, nowMs = Date.now()) {
+  const intervalMs = intervalMin * 60 * 1000;
+  for (let i = candles.length - 1; i >= 0; i--) {
+    const start = candleStartMs(candles[i]);
+    if (Number.isNaN(start)) continue;
+    if (start % intervalMs === 0 && start + intervalMs <= nowMs) return i;
+  }
+  return candles.length - 2;
+}
+
+function evaluateMultiTimeframeStrategy(asset, mtf, nowMs = Date.now()) {
   const { candles15m, candles1h, source } = mtf;
   const closes = candles15m.map(c => c.close);
   const volumes = candles15m.map(c => c.volume || 0);
@@ -292,9 +308,12 @@ function evaluateMultiTimeframeStrategy(asset, mtf) {
   const ema50Rising = ema50Now >= ema50Prev;
   const rsi = computeRSI(closes, 14);
 
-  const recentVols = volumes.slice(-21, -1).filter(v => v > 0);
+  // Las últimas velas suelen estar abiertas (Yahoo añade además un "tick" en vivo
+  // con volumen 0), así que el volumen relativo se mide sobre la última vela CERRADA.
+  const closedIdx = findLastClosedCandleIndex(candles15m, 15, nowMs);
+  const recentVols = volumes.slice(Math.max(0, closedIdx - 20), closedIdx).filter(v => v > 0);
   const avgVol = recentVols.length ? recentVols.reduce((a, b) => a + b, 0) / recentVols.length : 0;
-  const lastVol = volumes[volumes.length - 1] || 0;
+  const lastVol = closedIdx >= 0 ? (volumes[closedIdx] || 0) : 0;
   const relVolume = avgVol > 0 ? lastVol / avgVol : 1;
   const hasVol = avgVol > 0;
   const volOk = !hasVol || relVolume >= 1.12;
@@ -490,7 +509,8 @@ async function main() {
       const pos = state.positions[posIdx];
       const rules = CONFIG[asset.assetClass];
       const decimals = pos.entryPrice < 10 ? 4 : 2;
-      const canCloseNow = asset.assetClass === 'CRYPTO' ? true : canExecuteStocks;
+      // Solo se ejecutan salidas con mercado abierto (acciones) y con precio fresco (no caché local)
+      const canCloseNow = (asset.assetClass === 'CRYPTO' ? true : canExecuteStocks) && sig.source !== 'LOCAL_CACHE';
 
       pos.highWaterMark = Math.max(Number(pos.highWaterMark || pos.entryPrice), sig.price);
 
@@ -540,8 +560,8 @@ async function main() {
       }
 
       // 3. Cierre total por TP2, Stop Loss / Trailing o giro técnico
-      const hitTp2 = sig.price >= pos.takeProfitPrice;
-      const hitSl = sig.price <= pos.stopLossPrice;
+      const hitTp2 = canCloseNow && sig.price >= pos.takeProfitPrice;
+      const hitSl = canCloseNow && sig.price <= pos.stopLossPrice;
       const techExit = sig.action === 'SELL' && canCloseNow;
 
       if (hitTp2 || hitSl || techExit) {
@@ -631,9 +651,9 @@ async function main() {
   state.compoundingMultiplier = Number((state.equity / initialCapital).toFixed(4));
   state.signals = evaluatedSignals;
 
+  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v4.1.0 · Equidad: ${state.equity} € (${state.compoundingMultiplier}x) · Caja: ${state.cash} € · MaxDD: ${state.maxDrawdownPct}%`);
   saveJSON(STATE_FILE, state);
   saveJSON(LOGS_FILE, logs);
-  addLog(logs, 'INFO', 'SYSTEM', `Fin ciclo v4.1.0 · Equidad: ${state.equity} € (${state.compoundingMultiplier}x) · Caja: ${state.cash} € · MaxDD: ${state.maxDrawdownPct}%`);
 }
 
 main().catch((err) => {
