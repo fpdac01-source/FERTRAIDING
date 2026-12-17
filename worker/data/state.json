@@ -1,10 +1,10 @@
 {
   "version": "5.2.0",
   "strategy": "TENDENCIA_MEDIA",
-  "lastRun": "2026-12-17T15:00:31.605Z",
-  "updatedAt": "2026-12-17T15:00:31.605Z",
+  "lastRun": "2026-12-17T15:55:48.285Z",
+  "updatedAt": "2026-12-17T15:55:48.285Z",
   "marketStatus": {
-    "etTime": "Thu 10:00 ET",
+    "etTime": "Thu 10:55 ET",
     "etDate": "2026-12-17",
     "isRegularOpen": true,
     "isOptimalWindow": true
@@ -25,7 +25,7 @@
   },
   "initialCapital": 1000,
   "cash": 0,
-  "equity": 999.5,
+  "equity": 999.52,
   "peakEquity": 1000,
   "maxDrawdownPct": 0.05,
   "realizedPnl": 0,
@@ -57,46 +57,52 @@
       "assetClass": "STOCK",
       "action": "SELL",
       "htfBullish": false,
-      "price": 710.31,
-      "changePct": 2.03,
+      "price": 712.26,
+      "changePct": 2.31,
       "sma200": 735.48,
       "smaPeriod": 200,
       "lastClose": 696.15,
       "distancePct": -5.35,
       "reason": "Cierre 696.15 < media 200d 735.48 (-5.35%) · SPY bajo su media de 200 días: todo en BIL",
-      "updatedAt": "2026-12-17T15:00:31.605Z"
+      "updatedAt": "2026-12-17T15:55:48.285Z"
     },
     {
       "symbol": "BIL",
       "assetClass": "STOCK",
       "action": "BUY",
       "htfBullish": true,
-      "price": 91.54,
-      "changePct": 0,
+      "price": 91.55,
+      "changePct": 0.01,
       "reason": "100% en refugio",
-      "updatedAt": "2026-12-17T15:00:31.605Z"
+      "updatedAt": "2026-12-17T15:55:48.285Z"
     }
   ],
   "quotes": {
     "SPY": {
-      "price": 710.31,
-      "changePct": 2.03,
+      "price": 712.26,
+      "changePct": 2.31,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-17T15:00:31.605Z"
+      "updatedAt": "2026-12-17T15:55:48.285Z"
     },
     "BIL": {
-      "price": 91.54,
-      "changePct": 0,
+      "price": 91.55,
+      "changePct": 0.01,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-17T15:00:31.605Z"
+      "updatedAt": "2026-12-17T15:55:48.285Z"
     }
   },
   "targetKey": "BIL:1.0000",
-  "brokerPositions": [],
+  "brokerPositions": [
+    {
+      "symbol": "BIL",
+      "qty": 10.92288367,
+      "marketValue": 999.935386
+    }
+  ],
   "currentDrawdownPct": 0.05,
   "compoundingMultiplier": 0.9995,
-  "dailyStartEquity": 999.5,
+  "dailyStartEquity": 999.52,
   "dailyDateKey": "2026-12-17"
 }
