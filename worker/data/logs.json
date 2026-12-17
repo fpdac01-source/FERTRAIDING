@@ -1,5 +1,39 @@
 [
   {
+    "timestamp": "2026-12-17T15:00:33.241Z",
+    "version": "5.2.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Fin ciclo v5.2.0 (Thu 10:00 ET) · SPY bajo su media de 200 días: todo en BIL · Equidad 999.5 (0.9995x)",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-17T15:00:32.379Z",
+    "version": "5.2.0",
+    "level": "TRADE",
+    "symbol": "BIL",
+    "message": "Compra 1000.00 · SPY bajo su media de 200 días: todo en BIL",
+    "detail": null
+  },
+  {
+    "timestamp": "2026-12-17T15:00:32.378Z",
+    "version": "5.2.0",
+    "level": "INFO",
+    "symbol": "ALPACA",
+    "message": "Orden buy BIL 1000.00 $ enviada (PAPER)",
+    "detail": {
+      "orderId": "a54d907b-be97-44fc-a3c9-558fc4847465"
+    }
+  },
+  {
+    "timestamp": "2026-12-17T15:00:31.606Z",
+    "version": "5.2.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Migración a v5.2.0 (cartera 1000.00)",
+    "detail": null
+  },
+  {
     "timestamp": "2026-12-16T21:03:16.801Z",
     "version": "4.1.0",
     "level": "INFO",
