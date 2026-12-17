@@ -1,13 +1,13 @@
 {
   "version": "5.2.0",
   "strategy": "TENDENCIA_MEDIA",
-  "lastRun": "2026-12-17T19:51:57.480Z",
-  "updatedAt": "2026-12-17T19:51:57.480Z",
+  "lastRun": "2026-12-17T20:55:23.124Z",
+  "updatedAt": "2026-12-17T20:55:23.124Z",
   "marketStatus": {
-    "etTime": "Thu 14:51 ET",
+    "etTime": "Thu 15:55 ET",
     "etDate": "2026-12-17",
     "isRegularOpen": true,
-    "isOptimalWindow": true
+    "isOptimalWindow": false
   },
   "config": {
     "botActivo": true,
@@ -25,7 +25,7 @@
   },
   "initialCapital": 1000,
   "cash": 0,
-  "equity": 999.52,
+  "equity": 999.49,
   "peakEquity": 1000,
   "maxDrawdownPct": 0.05,
   "realizedPnl": 0,
@@ -57,40 +57,40 @@
       "assetClass": "STOCK",
       "action": "SELL",
       "htfBullish": false,
-      "price": 717.53,
+      "price": 717.55,
       "changePct": 3.07,
       "sma200": 735.48,
       "smaPeriod": 200,
       "lastClose": 696.15,
       "distancePct": -5.35,
       "reason": "Cierre 696.15 < media 200d 735.48 (-5.35%) · SPY bajo su media de 200 días: todo en BIL",
-      "updatedAt": "2026-12-17T19:51:57.480Z"
+      "updatedAt": "2026-12-17T20:55:23.124Z"
     },
     {
       "symbol": "BIL",
       "assetClass": "STOCK",
       "action": "BUY",
       "htfBullish": true,
-      "price": 91.55,
-      "changePct": 0.01,
+      "price": 91.54,
+      "changePct": 0,
       "reason": "100% en refugio",
-      "updatedAt": "2026-12-17T19:51:57.480Z"
+      "updatedAt": "2026-12-17T20:55:23.124Z"
     }
   ],
   "quotes": {
     "SPY": {
-      "price": 717.53,
+      "price": 717.55,
       "changePct": 3.07,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-17T19:51:57.480Z"
+      "updatedAt": "2026-12-17T20:55:23.124Z"
     },
     "BIL": {
-      "price": 91.55,
-      "changePct": 0.01,
+      "price": 91.54,
+      "changePct": 0,
       "assetClass": "STOCK",
       "source": "YAHOO_FINANCE",
-      "updatedAt": "2026-12-17T19:51:57.480Z"
+      "updatedAt": "2026-12-17T20:55:23.124Z"
     }
   },
   "targetKey": "BIL:1.0000",
@@ -98,11 +98,11 @@
     {
       "symbol": "BIL",
       "qty": 10.92288367,
-      "marketValue": 999.99
+      "marketValue": 999.935386
     }
   ],
   "currentDrawdownPct": 0.05,
   "compoundingMultiplier": 0.9995,
-  "dailyStartEquity": 999.52,
+  "dailyStartEquity": 999.49,
   "dailyDateKey": "2026-12-17"
 }
