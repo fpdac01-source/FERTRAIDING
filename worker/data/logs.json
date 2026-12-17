@@ -1,5 +1,13 @@
 [
   {
+    "timestamp": "2026-12-17T19:51:57.813Z",
+    "version": "5.2.0",
+    "level": "INFO",
+    "symbol": "SYSTEM",
+    "message": "Fin ciclo v5.2.0 (Thu 14:51 ET) · SPY bajo su media de 200 días: todo en BIL · Equidad 999.52 (0.9995x)",
+    "detail": null
+  },
+  {
     "timestamp": "2026-12-17T19:02:41.663Z",
     "version": "5.2.0",
     "level": "INFO",
